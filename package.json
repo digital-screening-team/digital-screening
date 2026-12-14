@@ -1,0 +1,11 @@
+{
+  "name": "digital-screening",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Цифровой скрининг — дизайн-система и прототип интерфейса",
+  "scripts": {
+    "tokens": "node scripts/build-tokens.mjs",
+    "check": "node scripts/check.mjs",
+    "start": "python -m http.server 53187 --bind 127.0.0.1"
+  }
+}
