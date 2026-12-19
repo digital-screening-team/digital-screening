@@ -2,6 +2,39 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const D=require('./domain.js');
 const {score}=require('./vendor/ius-scoring.js');
+test('game results contain only numerical results of the exact game, without private fields',()=>{
+  const s=D.seed(),privateEntry={...s.entries[0],gameId:'expedition-demo'};
+  const other={...s.entries[1],gameId:'workshop-demo',title:'Private other game'};
+  const unlinked={...s.entries[1],gameId:null,game:'Экспедиция · пример'};
+  const rows=D.gameResults([...s.entries,privateEntry,other,unlinked],'expedition-demo');
+  assert.deepEqual(rows.map(r=>r.value),[7,5]);
+  assert(rows.every(r=>Object.keys(r).sort().join(',')==='createdAt,kind,value'));
+  assert.deepEqual(D.gameResults(s.entries,'unassigned'),[]);
+});
+test('organizer receives the IUS total only for a participant in that game, without questionnaire answers',()=>{
+  const s=D.seed();s.joinedGameIds=['expedition-demo'];
+  const snapshot=D.organizerSnapshot(s,'expedition-demo');
+  assert.equal(snapshot.iusTotal,81);assert(snapshot.participant);
+  assert(!('answers' in snapshot));assert(!('iusResults' in snapshot));
+  assert.deepEqual(D.organizerSnapshot(s,'workshop-demo'),{participant:false,iusTotal:null,results:[]});
+  assert.deepEqual(D.organizerSnapshot(s,'unknown'),{participant:false,iusTotal:null,results:[]});
+});
+test('game linkage requires a stable known ID and personal records discard stale game data',()=>{
+  const d={...D.newDraft(),title:'Пример',context:'game',game:'Произвольное имя'};
+  assert.throws(()=>D.record(d,{},0,'id','now'));
+  const r=D.record({...d,context:'life',gameId:'expedition-demo'},{},0,'id','now');
+  assert.equal(r.gameId,null);assert.equal(r.game,'');
+});
+test('IUS is stored once and calibration has a single explicit completion',()=>{
+  const s=D.fresh(),result={total:81,answers:Array(27).fill(3)};
+  const next=D.saveIus(s,result);
+  assert.equal(s.iusResults.length,0);assert.equal(next.iusResults.length,1);
+  assert.throws(()=>D.saveIus(next,result));
+  assert.throws(()=>D.completeCalibration(s,'now'));
+  s.anchors={4:{situation:'Пример'}};
+  const done=D.completeCalibration(s,'now');
+  assert.equal(done.calibrationCompletedAt,'now');assert.throws(()=>D.completeCalibration(done,'later'));
+});
 test('record keeps the personal anchor from the moment of recording',()=>{
   const anchors={4:{situation:'Первоначальный ориентир'}};
   const draft={...D.newDraft(),title:' Проба ',anxiety:4};
