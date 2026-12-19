@@ -6,6 +6,7 @@
   "scripts": {
     "tokens": "node scripts/build-tokens.mjs",
     "check": "node scripts/check.mjs",
+    "preview": "node scripts/build-mvp-preview.mjs",
     "start": "python -m http.server 53187 --bind 127.0.0.1"
   }
 }
