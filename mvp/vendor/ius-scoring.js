@@ -11,4 +11,3 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = { score };
   else root.SurveyScoring = { score };
 })(typeof window !== 'undefined' ? window : this);
-
