@@ -27,7 +27,7 @@
     const active=['record','entry','followup','measure'].includes(current)?'history':['scale','ius','setup'].includes(current)?'profile':current;
     const items=[['home','⌂','Главная'],['history','▤','Мои записи'],['kit','✳','Аптечка'],['profile','○','Мои ориентиры']];
     $('#sidebar').innerHTML=state.onboarded?`<nav class="nav-list" aria-label="Основная навигация">${items.map(([path,icon,label])=>`<a class="nav-item" href="#${path}" ${active===path?'aria-current="page"':''}><span class="nav-icon" aria-hidden="true">${icon}</span>${label}</a>`).join('')}</nav><div class="side-bottom"><button class="button full" data-action="new-entry">＋ Отметить состояние</button><p>Можно начать с одного эпизода и вернуться к нему позже.</p><a class="back small" href="#overview">Обзор записей →</a></div>`:'<div class="side-bottom stack"><span class="tag yellow">Первое знакомство</span><p>Ситуация → состояние → действие → наблюдение</p><a class="back" href="#map">Посмотреть весь путь →</a></div>';
-    const mobile=[items[0],items[1],['new','＋','Запись'],items[2],items[3]];
+    const mobile=[['home','⌂','Главная'],['history','▤','Записи'],['new','＋','Запись'],['kit','✳︎','Аптечка'],['profile','○','Ориентиры']];
     $('#mobile-nav').innerHTML=state.onboarded?mobile.map(([path,icon,label])=>`<a class="mobile-link ${path==='new'?'add':''}" ${path==='new'?'href="#entry/1" data-action="new-entry"':`href="#${path}"`} ${active===path?'aria-current="page"':''}><span class="nav-icon" aria-hidden="true">${icon}</span>${label}</a>`).join(''):'';
     $('#mobile-nav').hidden=!state.onboarded;
     $('#avatar').textContent=state.profile.name.slice(0,1).toUpperCase();
@@ -143,6 +143,38 @@
     if(form.id==='ius-form'){if(state.iusResults.length){go('ius/result/'+encode(state.iusResults[0].id));return;}const page=Number(form.dataset.page),end=Math.min(27,page*5+5);for(let n=page*5;n<end;n++)if(state.iusDraft[n]===null){formError(`Выбери ответ на утверждение ${n+1}.`,$(`[name=q${n}]`));return;}if(end<27){go('ius/'+(page+1));return;}const missing=state.iusDraft.findIndex(v=>v===null);if(missing!==-1){go('ius/'+Math.floor(missing/5));notify('Вернёмся к утверждениям, на которые ещё нет ответов.');return;}const score=window.SurveyScoring.score(state.iusDraft),result={...score,id:id(),answers:state.iusDraft.slice(),createdAt:new Date().toISOString(),version:DATA.ius.version,isDemo:false};state=D.saveIus(state,result);persist();go('ius/result/'+encode(result.id));}
     if(form.id==='followup-form'){const values=new FormData(form),note=String(values.get('note')||'').trim(),after=values.get('after');if(!note&&after===null){formError('Добавь наблюдение или отметь волнение после.');return;}state.entries=state.entries.map(e=>e.id===form.dataset.id?D.followup(e,{note,after:after===null?null:Number(after),practiceId:form.dataset.practice||null},new Date().toISOString()):e);persist();go('record/'+encode(form.dataset.id));notify('Наблюдение добавлено к ситуации.');}
   });
-  window.addEventListener('hashchange',()=>{render();$('#main').focus({preventScroll:true});window.scrollTo(0,0);});
+
+  // The keyboard changes the visual viewport on iOS, not always the layout viewport.
+  // Never resize the page or counteract the user's pinch zoom.
+  const viewport=window.visualViewport;
+  let unfocusedHeight=viewport?.height||window.innerHeight,keyboardFrame=0,focusPending=false,focusTimer,keyboardWasOpen=false;
+  function textControl(el){return !!el?.matches?.('textarea,select,input:not([type=radio]):not([type=checkbox]):not([type=button]):not([type=submit]):not([type=hidden])');}
+  function updateKeyboard(){
+    keyboardFrame=0;
+    const mobile=window.matchMedia('(max-width:760px)').matches,focused=textControl(document.activeElement);
+    const height=viewport?.height||window.innerHeight,scale=viewport?.scale||1;
+    if(!focused&&!keyboardWasOpen&&Math.abs(scale-1)<.05)unfocusedHeight=height;
+    const covered=Math.max(unfocusedHeight,window.innerHeight,document.documentElement.clientHeight)-height;
+    const compressed=Math.abs(scale-1)<.05&&covered>Math.max(120,unfocusedHeight*.18);
+    const open=mobile&&((focused&&focusPending)||((focused||keyboardWasOpen)&&compressed));
+    keyboardWasOpen=open;
+    if(!open&&!focused&&Math.abs(scale-1)<.05)unfocusedHeight=height;
+    document.body.dataset.keyboardOpen=String(open);
+  }
+  function queueKeyboardUpdate(){if(!keyboardFrame)keyboardFrame=requestAnimationFrame(updateKeyboard);}
+  document.addEventListener('focusin',event=>{
+    if(!textControl(event.target))return;
+    focusPending=true;clearTimeout(focusTimer);updateKeyboard();
+    focusTimer=setTimeout(()=>{focusPending=false;queueKeyboardUpdate();},350);
+  });
+  document.addEventListener('focusout',()=>{
+    clearTimeout(focusTimer);focusPending=false;queueKeyboardUpdate();
+  });
+  viewport?.addEventListener('resize',queueKeyboardUpdate);
+  window.addEventListener('resize',queueKeyboardUpdate);
+  window.addEventListener('orientationchange',()=>{unfocusedHeight=0;keyboardWasOpen=false;queueKeyboardUpdate();});
+
+  window.addEventListener('hashchange',()=>{render();$('#main').focus({preventScroll:true});window.scrollTo({top:0,left:0,behavior:'instant'});queueKeyboardUpdate();});
   render();
+  updateKeyboard();
 })();
