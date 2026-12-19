@@ -33,9 +33,14 @@
       return rows;
     }).sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
   }
+  function gameEntries(entries,gameId){
+    if(!games.some(g=>g.id===gameId))return [];
+    const fields=['id','kind','title','createdAt','context','gameId','game','stage','anxiety','uncertainty','feelings','otherFeeling','thoughts','body','action','followups','isDemo'];
+    return entries.filter(e=>e.context==='game'&&e.gameId===gameId).map(e=>copy(Object.fromEntries(fields.filter(k=>e[k]!==undefined).map(k=>[k,e[k]]))));
+  }
   function organizerSnapshot(state,gameId){
-    if(!games.some(g=>g.id===gameId)||!(state.joinedGameIds||[]).includes(gameId))return {participant:false,iusTotal:null,results:[]};
-    return {participant:true,iusTotal:state.iusResults[0]?.total??null,results:gameResults(state.entries,gameId)};
+    if(!games.some(g=>g.id===gameId)||!(state.joinedGameIds||[]).includes(gameId))return {participant:false,iusTotal:null,results:[],entries:[]};
+    return {participant:true,iusTotal:state.iusResults[0]?.total??null,results:gameResults(state.entries,gameId),entries:gameEntries(state.entries,gameId)};
   }
   function saveIus(state,result){
     if(state.iusResults.length)throw new Error('IUS уже пройден. Результат сохранён.');
@@ -63,6 +68,6 @@
     s.draft=next;return s;
   }
 
-  const api={fresh,newDraft,record,followup,isState,summary,seed,games,gameResults,organizerSnapshot,hasDraftContent,draftKey,selectDraft,saveIus,completeCalibration};
+  const api={fresh,newDraft,record,followup,isState,summary,seed,games,gameResults,gameEntries,organizerSnapshot,hasDraftContent,draftKey,selectDraft,saveIus,completeCalibration};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ScreeningDomain=api;
 })(typeof window!=='undefined'?window:this);

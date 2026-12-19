@@ -39,8 +39,8 @@ test('organizer receives the IUS total only for a participant in that game, with
   const snapshot=D.organizerSnapshot(s,'expedition-demo');
   assert.equal(snapshot.iusTotal,81);assert(snapshot.participant);
   assert(!('answers' in snapshot));assert(!('iusResults' in snapshot));
-  assert.deepEqual(D.organizerSnapshot(s,'workshop-demo'),{participant:false,iusTotal:null,results:[]});
-  assert.deepEqual(D.organizerSnapshot(s,'unknown'),{participant:false,iusTotal:null,results:[]});
+  assert.deepEqual(D.organizerSnapshot(s,'workshop-demo'),{participant:false,iusTotal:null,results:[],entries:[]});
+  assert.deepEqual(D.organizerSnapshot(s,'unknown'),{participant:false,iusTotal:null,results:[],entries:[]});
 });
 test('game linkage requires a stable known ID and personal records discard stale game data',()=>{
   const d={...D.newDraft(),title:'Пример',context:'game',game:'Произвольное имя'};
@@ -94,4 +94,21 @@ test('unchanged IUS scorer handles every attainable total and range boundary',()
     const r=score(answers);assert.equal(r.total,total);assert.equal(r.bandIndex,total<=62?0:total<=98?1:2);
   }
   assert.throws(()=>score(Array(26).fill(3)));assert.throws(()=>score(Array(27).fill(0)));
+});
+
+
+test('organizer sees full entries and observations of only the selected game, without calibration or unrelated data',()=>{
+  const s=D.seed(),game=s.entries.find(e=>e.context==='game');
+  game.otherFeeling='Своё чувство';game.anchorSnapshot={situation:'Личный пример калибровки'};
+  const other={...game,id:'other-game',gameId:'workshop-demo',thoughts:'Из другой игры'};
+  const unlinked={...game,id:'unlinked',gameId:null};
+  s.entries.push(other,unlinked);
+  const snapshot=D.organizerSnapshot(s,'expedition-demo');
+  assert.equal(snapshot.entries.length,1);
+  const entry=snapshot.entries[0];
+  assert.equal(entry.id,game.id);assert.equal(entry.title,game.title);
+  for(const key of ['feelings','otherFeeling','thoughts','body','action','uncertainty','anxiety','followups'])assert.deepEqual(entry[key],game[key]);
+  assert(!('anchorSnapshot' in entry));assert(!('iusResults' in snapshot));
+  entry.followups[0].note='Changed copy';assert.notEqual(game.followups[0].note,'Changed copy');
+  assert.deepEqual(D.gameEntries(s.entries,'unknown'),[]);
 });
