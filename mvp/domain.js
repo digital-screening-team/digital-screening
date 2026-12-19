@@ -1,7 +1,7 @@
 (function(root){
   'use strict';
   const copy=value=>JSON.parse(JSON.stringify(value));
-  function fresh(){return {version:1,onboarded:false,persistent:false,profile:{name:'Участник'},anchorVersion:0,anchors:{},iusResults:[],iusDraft:Array(27).fill(null),entries:[],draft:null,calibrationCompletedAt:null,joinedGameIds:games.map(g=>g.id)};}
+  function fresh(){return {version:1,onboarded:false,persistent:false,profile:{name:'Участник'},anchorVersion:0,anchors:{},iusResults:[],iusDraft:Array(27).fill(null),entries:[],draft:null,pausedDrafts:[],calibrationCompletedAt:null,joinedGameIds:games.map(g=>g.id)};}
   const games=[{id:'expedition-demo',name:'Экспедиция · пример'},{id:'workshop-demo',name:'Мастерская · пример'}];
   function newDraft(){return {title:'',kind:'diary',context:'life',gameId:null,game:'',stage:'',anxiety:null,uncertainty:'',feelings:[],thoughts:'',body:'',action:''};}
   function record(draft,anchors,anchorVersion,id,now){
@@ -46,6 +46,23 @@
     if(!Object.keys(state.anchors).length)throw new Error('Сначала сохрани личные ориентиры.');
     return {...copy(state),calibrationCompletedAt:now};
   }
-  const api={fresh,newDraft,record,followup,isState,summary,seed,games,gameResults,organizerSnapshot,saveIus,completeCalibration};
+
+  function hasDraftContent(d){return !!d&&(!!d.editId||['title','otherFeeling','thoughts','body','action','game','stage','uncertainty'].some(k=>typeof d[k]==='string'&&d[k].trim())||(d.feelings||[]).length>0||(d.anxiety!==null&&d.anxiety!==undefined)||d.context==='game');}
+  function draftKey(d){return d?.editId?'edit:'+d.editId:'new';}
+  function selectDraft(state,key){
+    const s=copy(state),pool=[...(s.pausedDrafts||[])];
+    if(hasDraftContent(s.draft))pool.push(s.draft);
+    let next=pool.find(d=>draftKey(d)===key);
+    if(!next&&key==='new')next={...newDraft(),step:1};
+    if(!next&&key.startsWith('edit:')){
+      const e=s.entries.find(e=>'edit:'+e.id===key);
+      if(e)next={...newDraft(),...copy(e),editId:e.id,step:1};
+    }
+    if(!next)throw new Error('Эта незавершённая запись больше недоступна.');
+    s.pausedDrafts=pool.filter((d,i)=>draftKey(d)!==key&&pool.findLastIndex(other=>draftKey(other)===draftKey(d))===i);
+    s.draft=next;return s;
+  }
+
+  const api={fresh,newDraft,record,followup,isState,summary,seed,games,gameResults,organizerSnapshot,hasDraftContent,draftKey,selectDraft,saveIus,completeCalibration};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ScreeningDomain=api;
 })(typeof window!=='undefined'?window:this);

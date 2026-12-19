@@ -2,6 +2,29 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const D=require('./domain.js');
 const {score}=require('./vendor/ius-scoring.js');
+test('switching edits parks a named draft with zero anxiety and restores it without losing data',()=>{
+  const s=D.seed();s.draft={...D.newDraft(),title:'Незавершённый эпизод',thoughts:'Мои мысли',anxiety:0,step:3};
+  const edit=D.selectDraft(s,'edit:sample-1');
+  assert.equal(s.draft.title,'Незавершённый эпизод');
+  assert.equal(edit.draft.editId,'sample-1');assert.equal(edit.pausedDrafts.length,1);
+  const restored=D.selectDraft(JSON.parse(JSON.stringify(edit)),'new');
+  assert.equal(restored.draft.thoughts,'Мои мысли');assert.equal(restored.draft.anxiety,0);assert.equal(restored.draft.step,3);
+  assert.equal(restored.pausedDrafts[0].editId,'sample-1');
+});
+test('returning to the same edit keeps unsaved changes rather than rebuilding from the saved entry',()=>{
+  let s=D.selectDraft(D.seed(),'edit:sample-1');s.draft.title='Исправленный заголовок';s.draft.step=2;
+  s=D.selectDraft(s,'edit:sample-1');
+  assert.equal(s.draft.title,'Исправленный заголовок');assert.equal(s.draft.step,2);assert.equal(s.pausedDrafts.length,0);
+  assert.notEqual(s.entries[0].title,s.draft.title);
+});
+test('visiting an empty form does not create a meaningful blocking draft',()=>{
+  const s=D.seed();s.draft={...D.newDraft(),step:2};
+  assert(!D.hasDraftContent(s.draft));
+  assert(D.hasDraftContent({...s.draft,anxiety:0}));
+  const next=D.selectDraft(s,'edit:sample-1');
+  assert.equal(next.pausedDrafts.length,0);
+  assert.throws(()=>D.selectDraft(s,'edit:missing'));
+});
 test('game results contain only numerical results of the exact game, without private fields',()=>{
   const s=D.seed(),privateEntry={...s.entries[0],gameId:'expedition-demo'};
   const other={...s.entries[1],gameId:'workshop-demo',title:'Private other game'};
