@@ -26,8 +26,7 @@ button:disabled { opacity: .6; cursor: wait; }
 }
 .topbar-inner { justify-content: space-between; min-height: 76px; }
 .wordmark { color: var(--semantic-heading); text-decoration: none; font-weight: 700; line-height: 1.2; }
-.wordmark small { display: block; color: var(--semantic-muted); font-weight: 400; margin-top: 3px; }
-.brand-symbol, .avatar {
+.avatar {
   display: grid;
   place-items: center;
   width: 40px;
@@ -35,7 +34,17 @@ button:disabled { opacity: .6; cursor: wait; }
   flex: none;
   border-radius: 12px;
 }
-.brand-symbol { background: var(--semantic-primary); color: var(--semantic-on-primary); font-size: 24px; }
+.school-mark {
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 43px;
+  overflow: hidden;
+}
+.school-mark img {
+  display: block;
+  margin-left: -5px;
+}
 .avatar { background: var(--semantic-border); color: var(--semantic-primary); border-radius: 50%; }
 
 .shell { padding-block: clamp(32px, 7vw, 84px) var(--semantic-space-12); }

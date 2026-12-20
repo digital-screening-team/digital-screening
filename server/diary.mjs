@@ -55,6 +55,7 @@ function credentials(data) {
 const staticFiles = new Map([
   ['/account/', ['../mvp/account/index.html', 'text/html; charset=utf-8']],
   ['/account/account.css', ['../mvp/account/account.css', 'text/css']],
+  ['/account/mars-emblem.png', ['../mvp/account/mars-emblem.png', 'image/png']],
   ['/account/app.js', ['../mvp/account/app.js', 'text/javascript; charset=utf-8']],
   ['/assets/tokens.css', ['../assets/tokens.css', 'text/css']],
 ]);
