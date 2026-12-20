@@ -57,7 +57,6 @@ const staticFiles = new Map([
   ['/account/account.css', ['../mvp/account/account.css', 'text/css']],
   ['/account/app.js', ['../mvp/account/app.js', 'text/javascript; charset=utf-8']],
   ['/assets/tokens.css', ['../assets/tokens.css', 'text/css']],
-  ['/mvp/mvp.css', ['../mvp/mvp.css', 'text/css']],
 ]);
 
 export function createDiaryServer({ dbPath, origin }) {

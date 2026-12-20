@@ -5,30 +5,17 @@ const auth = $('auth-form');
 const measurement = $('measurement');
 const status = $('status');
 const labels = {
-  login: ['Войти в дневник.', 'дневник.', 'Войти ↗'],
-  register: ['Начать свою историю.', 'историю.', 'Создать аккаунт ↗'],
-  recover: ['Вернуться в дневник.', 'дневник.', 'Заменить пароль ↗'],
+  login: ['Вход в дневник', 'Войти'],
+  register: ['Создать аккаунт', 'Зарегистрироваться'],
+  recover: ['Восстановить доступ', 'Заменить пароль'],
 };
 let mode = 'login';
 let pendingMeasurement = null;
 let username = '';
 
-for (let level = 0; level <= 10; level++) {
-  const label = document.createElement('label');
-  label.className = 'level';
-  const input = document.createElement('input');
-  input.type = 'radio';
-  input.name = 'level';
-  input.value = level;
-  input.required = true;
-  input.setAttribute('aria-label', `${level} из 10`);
-  label.append(String(level), input);
-  $('measurement-scale').append(label);
-}
-
-const dateDay = new Intl.DateTimeFormat('ru', { day: 'numeric' });
-const dateMonth = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long' });
-const dateTime = new Intl.DateTimeFormat('ru', { hour: '2-digit', minute: '2-digit' });
+const dateFormat = new Intl.DateTimeFormat('ru', {
+  day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
+});
 
 function showStatus(message) {
   status.textContent = message;
@@ -36,37 +23,20 @@ function showStatus(message) {
 }
 
 function recordRow(row) {
-  const date = new Date(row.createdAt);
   const item = document.createElement('div');
-  item.className = 'record-card';
+  item.className = 'measurement-row';
   item.setAttribute('role', 'listitem');
   const stamp = document.createElement('time');
-  stamp.className = 'record-date';
   stamp.dateTime = row.createdAt;
-  const day = document.createElement('strong');
-  day.textContent = dateDay.format(date);
-  const month = document.createElement('span');
-  month.textContent = dateMonth.formatToParts(date).find(part => part.type === 'month').value;
-  stamp.append(day, month);
-  const content = document.createElement('div');
-  content.className = 'content';
-  const context = document.createElement('p');
-  context.className = 'record-meta';
-  context.textContent = 'Для себя';
-  const heading = document.createElement('h3');
-  heading.textContent = 'Короткий замер';
-  const time = document.createElement('p');
-  time.className = 'record-feelings';
-  time.textContent = dateTime.format(date);
-  content.append(context, heading, time);
-  const rating = document.createElement('div');
-  rating.className = 'record-rating';
-  const score = document.createElement('strong');
-  score.textContent = row.level;
-  const caption = document.createElement('small');
-  caption.textContent = 'волнение / 10';
-  rating.append(score, caption);
-  item.append(stamp, content, rating);
+  stamp.textContent = dateFormat.format(new Date(row.createdAt));
+  const score = document.createElement('span');
+  score.className = 'score';
+  const value = document.createElement('strong');
+  value.textContent = row.level;
+  const scale = document.createElement('small');
+  scale.textContent = '/ 10';
+  score.append(value, scale);
+  item.append(stamp, score);
   return item;
 }
 
@@ -86,9 +56,7 @@ function showLogin() {
   username = '';
   $('account-name').textContent = '';
   $('account-actions').hidden = true;
-  $('sidebar').hidden = true;
-  $('mobile-nav').hidden = true;
-  auth.before(status);
+  auth.prepend(status);
   $('recovery-code').value = '';
   $('recovery-card').hidden = true;
   measurement.reset();
@@ -110,8 +78,6 @@ async function showDiary(account) {
   $('account-name').textContent = username[0].toUpperCase();
   $('account-name').setAttribute('aria-label', username);
   $('account-actions').hidden = false;
-  $('sidebar').hidden = false;
-  $('mobile-nav').hidden = false;
   measurement.append(status);
   if (account.recovery) {
     $('recovery-card').hidden = false;
@@ -136,10 +102,8 @@ async function action(button, handler) {
 function setMode(nextMode) {
   mode = nextMode;
   const recovery = mode === 'recover';
-  const [title, accent, submit] = labels[mode];
-  const word = document.createElement('span');
-  word.textContent = accent;
-  $('auth-title').replaceChildren(title.slice(0, -accent.length), word);
+  const [title, submit] = labels[mode];
+  $('auth-title').textContent = title;
   for (const action of document.querySelectorAll('[data-mode]')) {
     action.hidden = action.dataset.mode === mode;
   }
@@ -166,7 +130,7 @@ auth.addEventListener('submit', event => {
 measurement.addEventListener('submit', event => {
   event.preventDefault();
   void action(measurement.querySelector('button'), async () => {
-    const level = Number(new FormData(measurement).get('level'));
+    const level = measurement.elements.level.valueAsNumber;
     if (pendingMeasurement && pendingMeasurement.level !== level) {
       await request('measurements', pendingMeasurement);
       pendingMeasurement = null;
