@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Дневник · Личный замер</title>
+  <link rel="stylesheet" href="/assets/tokens.css">
+  <link rel="stylesheet" href="/assets/ui.css">
+  <script defer src="/account/app.js"></script>
+</head>
+<body>
+  <main class="shell stack">
+    <h1>Личный дневник</h1>
+    <p>Проверка аккаунтов и сохранения. Для этого этапа используй вымышленные данные.</p>
+    <p id="status" role="status"></p>
+    <section id="auth" hidden>
+      <form class="card stack" id="auth-form">
+        <h2 id="auth-title">Вход</h2>
+        <label>Логин <input class="input" name="username" required maxlength="48" autocomplete="username" autocapitalize="none"></label>
+        <label><span id="password-label">Пароль</span> <input class="input" name="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password"></label>
+        <label id="recovery-field" hidden>Код восстановления <input class="input" name="recovery" maxlength="43" autocomplete="off"></label>
+        <button class="button" type="submit" id="auth-submit">Войти</button>
+        <div class="row">
+          <button class="button secondary" type="button" data-mode="login">Вход</button>
+          <button class="button secondary" type="button" data-mode="register">Регистрация</button>
+          <button class="button secondary" type="button" data-mode="recover">Восстановление</button>
+        </div>
+      </form>
+    </section>
+    <section id="diary" class="stack" hidden>
+      <div class="row">
+        <strong id="account-name"></strong>
+        <button class="button secondary" id="logout" type="button">Выйти</button>
+      </div>
+      <aside class="card stack" id="recovery-card" hidden>
+        <strong>Сохрани код восстановления. Он показывается один раз.</strong>
+        <input class="input" id="recovery-code" aria-label="Код восстановления" readonly>
+      </aside>
+      <form class="card stack" id="measurement">
+        <h2>Насколько сильное волнение?</h2>
+        <label>От 0 до 10 <input class="input" name="level" type="number" min="0" max="10" step="1" required inputmode="numeric"></label>
+        <button class="button" type="submit">Сохранить личный замер</button>
+      </form>
+      <h2>Мои замеры</h2>
+      <p id="empty-history" hidden>Здесь появятся сохранённые замеры.</p>
+      <ul class="stack" id="history"></ul>
+    </section>
+  </main>
+</body>
+</html>

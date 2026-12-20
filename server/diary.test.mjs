@@ -1,0 +1,83 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { once } from 'node:events';
+import { createDiaryServer } from './diary.mjs';
+
+test('account history across sessions and server restart, with isolation and recovery', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'diary-test-'));
+  const password = 'fictional-passphrase-1';
+  const nextPassword = 'fictional-passphrase-2';
+  let server;
+  let url;
+  let origin;
+  async function start() {
+    origin = 'http://127.0.0.1';
+    server = createDiaryServer({ dbPath: join(directory, 'diary.db'), origin }).listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    url = origin + ':' + server.address().port;
+  }
+  async function stop() {
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    server = undefined;
+  }
+  t.after(async () => {
+    if (server) await stop();
+    await rm(directory, { recursive: true, force: true });
+  });
+  async function call(path, { data, cookie, from = origin } = {}) {
+    const headers = {};
+    if (cookie) headers.cookie = cookie;
+    const options = { headers };
+    if (data !== undefined) {
+      headers['content-type'] = 'application/json';
+      headers.origin = from;
+      options.method = 'POST';
+      options.body = JSON.stringify(data);
+    }
+    const response = await fetch(url + '/api/' + path, options);
+    return {
+      status: response.status,
+      cookie: response.headers.get('set-cookie')?.split(';')[0],
+      result: await response.json(),
+    };
+  }
+  await start();
+  assert.equal((await fetch(url + '/account/')).status, 200);
+  assert.equal((await call('measurements')).status, 401);
+  const a = await call('register', { data: { username: 'alpha', password, role: 'admin' } });
+  assert.equal(a.status, 200);
+  assert.equal(a.result.role, undefined);
+  const b = await call('register', { data: { username: 'bravo', password } });
+  assert.equal(b.status, 200);
+  const login = await call('login', { data: { username: 'alpha', password } });
+  assert.equal(login.status, 200);
+  const data = { id: randomUUID(), level: 0, username: 'alpha' };
+  const submit = (values = data, cookie = a.cookie) => call('measurements', { data: values, cookie });
+  assert.equal((await call('measurements', { data, cookie: a.cookie, from: 'https://other.invalid' })).status, 403);
+  assert.equal((await submit({ ...data, level: 11 })).status, 400);
+  assert.equal((await submit(data, b.cookie)).status, 409);
+  const [first, retry] = await Promise.all([submit(), submit()]);
+  assert.equal(first.status, 200);
+  assert.deepEqual(first, retry);
+  assert.equal((await submit({ ...data, level: 2 })).status, 409);
+  assert.deepEqual((await call('measurements', { cookie: b.cookie })).result, []);
+  assert.equal((await call('measurements/' + data.id, { cookie: b.cookie })).status, 404);
+  assert.deepEqual((await call('measurements', { cookie: login.cookie })).result, [first.result]);
+
+  await stop();
+  await start();
+  assert.deepEqual((await call('measurements', { cookie: login.cookie })).result, [first.result]);
+  assert.equal((await call('logout', { data: {}, cookie: login.cookie })).status, 200);
+  assert.equal((await call('measurements', { cookie: login.cookie })).status, 401);
+  const recovery = { username: 'alpha', password: nextPassword, recovery: a.result.recovery };
+  const restored = await call('recover', { data: recovery });
+  assert.equal(restored.status, 200);
+  assert.equal((await call('recover', { data: recovery })).status, 401);
+  assert.equal((await call('measurements', { cookie: a.cookie })).status, 401);
+  assert.equal((await call('login', { data: { username: 'alpha', password } })).status, 401);
+  assert.deepEqual((await call('measurements', { cookie: restored.cookie })).result, [first.result]);
+});
