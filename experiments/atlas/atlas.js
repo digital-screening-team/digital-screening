@@ -10,6 +10,7 @@
   }
   main.querySelectorAll('.home-tools a').forEach((a,i)=>{a.dataset.tool=['scale','ius','kit'][i];});
   main.querySelectorAll('.record-rating small').forEach(el=>{el.textContent='/10';});
+  main.querySelectorAll('a[href="../index.html"]').forEach(el=>{el.href='https://digital-screening-team.github.io/digital-screening/';});
  }
  new MutationObserver(enhance).observe(main,{childList:true});
  enhance();
