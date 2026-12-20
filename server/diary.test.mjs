@@ -55,6 +55,16 @@ test('account history across sessions and server restart, with isolation and rec
   assert.equal(b.status, 200);
   const login = await call('login', { data: { username: 'alpha', password } });
   assert.equal(login.status, 200);
+  assert.equal((await call('diary')).status, 401);
+  const snapshot = (await call('diary', { cookie:a.cookie })).result;
+  snapshot.state.profile.name = 'Проверка';
+  const save = cookie => call('diary', { cookie, data:snapshot });
+  assert.equal((await save(a.cookie)).status, 200);
+  assert.equal((await save(b.cookie)).status, 409);
+  assert.equal((await call('diary', {cookie:b.cookie})).result.state.profile.name, 'bravo');
+  assert.equal((await call('diary', {cookie:login.cookie})).result.state.profile.name, 'Проверка');
+  snapshot.state.profile.name = 'Старая вкладка';
+  assert.equal((await save(login.cookie)).status, 409);
   const data = { id: randomUUID(), level: 0, username: 'alpha' };
   const submit = (values = data, cookie = a.cookie) => call('measurements', { data: values, cookie });
   assert.equal((await call('measurements', { data, cookie: a.cookie, from: 'https://other.invalid' })).status, 403);

@@ -1,3 +1,5 @@
+import domain from '../mvp/domain.js';
+import { diaryStore } from './state.mjs';
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { createServer } from 'node:http';
@@ -23,7 +25,7 @@ function fail(status, message) {
   throw Object.assign(new Error(message), { status });
 }
 
-async function body(req) {
+async function body(req, limit = 8192) {
   if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
     fail(415, 'Ожидается JSON.');
   }
@@ -31,7 +33,7 @@ async function body(req) {
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > 8192) fail(413, 'Запрос слишком большой.');
+    if (size > limit) fail(413, 'Запрос слишком большой.');
     chunks.push(chunk);
   }
   try {
@@ -53,6 +55,10 @@ function credentials(data) {
 }
 
 const staticFiles = new Map([
+  ['/diary/', ['../mvp/account/diary.html', 'text/html; charset=utf-8']],
+  ['/diary/mvp.css', ['../mvp/mvp.css', 'text/css']],
+  ...['app.js','data.js','domain.js','vendor/ius-scoring.js','account/sync.js'].map(name =>
+    ['/diary/' + name, ['../mvp/' + name, 'text/javascript; charset=utf-8']]),
   ['/account/', ['../mvp/account/index.html', 'text/html; charset=utf-8']],
   ['/account/account.css', ['../mvp/account/account.css', 'text/css']],
   ['/account/mars-emblem.png', ['../mvp/account/mars-emblem.png', 'image/png']],
@@ -69,6 +75,7 @@ export function createDiaryServer({ dbPath, origin }) {
   const db = new DatabaseSync(dbPath);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
   db.exec(readFileSync(new URL('./001.sql', import.meta.url), 'utf8'));
+  const diaries = diaryStore(db);
   const now = () => Math.floor(Date.now() / 1000);
   const attempts = new Map();
   const cookie = (value, age) => `${cookieName}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${secure ? '; Secure' : ''}`;
@@ -152,6 +159,13 @@ export function createDiaryServer({ dbPath, origin }) {
       return auth(req, res, path);
     }
     const account = identity(req);
+    if (path === '/api/diary') {
+      if (req.method === 'GET') return diaries.read(account);
+      if (req.method === 'POST') {
+        const input = await body(req, 2 * 1024 * 1024);
+        return diaries.write(identity(req), input);
+      }
+    }
     if (req.method === 'GET' && path === '/api/me') return { username: account.username };
     if (req.method === 'POST' && path === '/api/logout') {
       db.prepare('DELETE FROM sessions WHERE token=?').run(account.digest);
@@ -159,24 +173,26 @@ export function createDiaryServer({ dbPath, origin }) {
       return {};
     }
     if (req.method === 'GET' && path === '/api/measurements') {
-      return db.prepare(`
-        SELECT request_id AS id, level, created_at AS createdAt FROM measurements
-        WHERE account_id=? ORDER BY created_at DESC, request_id
-      `).all(account.id);
+      return diaries.read(account).state.entries.filter(e => e.kind === 'measurement')
+        .map(e => ({ id: e.id, level: e.anxiety, createdAt: e.createdAt }));
     }
     if (req.method === 'POST' && path === '/api/measurements') {
       const { id, level, username } = await body(req);
       const current = identity(req);
       if (username !== current.username) fail(409, 'Аккаунт сменился. Обнови страницу.');
-      if (typeof id !== 'string' || !uuidPattern.test(id) || !Number.isInteger(level) || level < 0 || level > 10) {
+      if (typeof id !== 'string' || !uuidPattern.test(id) || !Number.isInteger(level) || level < 0 || level > 10)
         fail(400, 'Выбери целое число от 0 до 10.');
+      const snapshot = diaries.read(current);
+      const existing = snapshot.state.entries.find(e => e.id === id);
+      if (existing) {
+        if (existing.kind !== 'measurement' || existing.anxiety !== level) fail(409, 'Этот замер уже изменён.');
+        return { id, level, createdAt: existing.createdAt };
       }
-      db.prepare('INSERT OR IGNORE INTO measurements VALUES (?,?,?,?)')
-        .run(current.id, id, level, new Date().toISOString());
-      const saved = db.prepare('SELECT level, created_at AS createdAt FROM measurements WHERE account_id=? AND request_id=?')
-        .get(current.id, id);
-      if (saved.level !== level) fail(409, 'У этого замера уже другая оценка.');
-      return { id, ...saved };
+      const createdAt = new Date().toISOString();
+      snapshot.state.entries.unshift(domain.record({ ...domain.newDraft(), kind:'measurement',
+        title:'Замер волнения', anxiety:level }, snapshot.state.anchors, snapshot.state.anchorVersion, id, createdAt));
+      diaries.write(current, snapshot);
+      return { id, level, createdAt };
     }
     fail(404, 'Страница не найдена.');
   }

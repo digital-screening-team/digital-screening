@@ -17,10 +17,6 @@
         <span class="school-mark"><img src="/account/mars-emblem.png" alt="МАРС" width="54" height="54"></span>
         <span>Личный дневник</span>
       </a>
-      <div class="account-actions" id="account-actions" hidden>
-        <span class="avatar" id="account-name"></span>
-        <button class="text-button" id="logout" type="button">Выйти</button>
-      </div>
     </div>
   </header>
   <main class="shell" id="main">
@@ -51,36 +47,12 @@
       </div>
       <p class="demo-note">Тестовая версия. Используй вымышленные данные.</p>
     </section>
-    <section id="diary" hidden>
-      <div class="intro">
-        <h1>Личный дневник</h1>
-        <p>Отметь, как ты себя чувствуешь сейчас.</p>
-      </div>
-      <aside class="card stack recovery" id="recovery-card" hidden>
-        <label class="field">Сохрани код восстановления. Он показывается один раз.
-          <input id="recovery-code" readonly>
-        </label>
-      </aside>
-      <div class="diary-grid">
-        <section class="card measure-card">
-          <div class="section-title">
-            <h2>Новый замер</h2>
-            <span class="context">Для себя</span>
-          </div>
-          <form class="stack" id="measurement">
-            <label class="field" for="level">Насколько сильное волнение?
-              <input id="level" name="level" type="number" min="0" max="10" step="1" required inputmode="numeric" placeholder="0–10" aria-describedby="scale-description">
-            </label>
-            <p class="scale-description" id="scale-description"><span><strong>0</strong> · совсем нет</span><span><strong>10</strong> · мой максимум</span></p>
-            <button class="button" type="submit">Сохранить замер</button>
-          </form>
-        </section>
-        <section class="card history-card" aria-labelledby="history-title">
-          <h2 id="history-title">Мои замеры</h2>
-          <p class="empty" id="empty-history" hidden>Здесь появятся сохранённые замеры.</p>
-          <div id="history" role="list"></div>
-        </section>
-      </div>
+    <section class="auth-panel card stack" id="recovery-card" hidden>
+      <h2>Код восстановления</h2>
+      <label class="field">Сохрани этот код. Он показывается один раз.
+        <input id="recovery-code" readonly>
+      </label>
+      <a class="button" href="/diary/">Открыть дневник →</a>
     </section>
   </main>
 </body>
