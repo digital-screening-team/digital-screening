@@ -3,48 +3,95 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Дневник · Личный замер</title>
+  <meta name="theme-color" content="#4716c1">
+  <title>Открытый ход · Личный дневник</title>
   <link rel="stylesheet" href="/assets/tokens.css">
-  <link rel="stylesheet" href="/assets/ui.css">
+  <link rel="stylesheet" href="/mvp/mvp.css">
+  <link rel="stylesheet" href="/account/account.css">
   <script defer src="/account/app.js"></script>
 </head>
 <body>
-  <main class="shell stack">
-    <h1>Личный дневник</h1>
-    <p>Проверка аккаунтов и сохранения. Для этого этапа используй вымышленные данные.</p>
-    <p id="status" role="status"></p>
-    <section id="auth" hidden>
-      <form class="card stack" id="auth-form">
-        <h2 id="auth-title">Вход</h2>
-        <label>Логин <input class="input" name="username" required maxlength="48" autocomplete="username" autocapitalize="none"></label>
-        <label><span id="password-label">Пароль</span> <input class="input" name="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password"></label>
-        <label id="recovery-field" hidden>Код восстановления <input class="input" name="recovery" maxlength="43" autocomplete="off"></label>
-        <button class="button" type="submit" id="auth-submit">Войти</button>
-        <div class="row">
-          <button class="button secondary" type="button" data-mode="login">Вход</button>
-          <button class="button secondary" type="button" data-mode="register">Регистрация</button>
-          <button class="button secondary" type="button" data-mode="recover">Восстановление</button>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="topbar">
+    <a class="wordmark" href="/account/" aria-label="Открытый ход — личный дневник">
+      <span class="brand-symbol" aria-hidden="true">↗</span>
+      <span>открытый ход<small>цифровой скрининг</small></span>
+    </a>
+    <div class="top-actions" id="account-actions" hidden>
+      <span class="avatar" id="account-name"></span>
+      <button class="button secondary small" id="logout" type="button">Выйти</button>
+    </div>
+  </header>
+  <div class="app-layout">
+    <aside id="sidebar" hidden>
+      <nav class="nav-list" aria-label="Личный дневник">
+        <a class="nav-item" href="#measurement"><span class="nav-icon" aria-hidden="true">＋</span> Замер</a>
+        <a class="nav-item" href="#history-section"><span class="nav-icon" aria-hidden="true">▤</span> Мои записи</a>
+      </nav>
+    </aside>
+    <main id="main" tabindex="-1">
+      <p class="note" id="status" role="status" hidden></p>
+      <section id="auth" class="welcome open-hero" hidden>
+        <div class="hero-copy stack-lg">
+          <p class="eyebrow">Личный дневник</p>
+          <h1 id="auth-title">Войти в <span>дневник.</span></h1>
+          <form class="stack-lg" id="auth-form">
+            <label class="field">Логин
+              <input name="username" required maxlength="48" autocomplete="username" autocapitalize="none" spellcheck="false">
+            </label>
+            <label class="field"><span id="password-label">Пароль</span>
+              <input name="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password">
+            </label>
+            <label class="field" id="recovery-field" hidden>Код восстановления
+              <input name="recovery" maxlength="43" autocomplete="off" spellcheck="false">
+            </label>
+            <div class="row">
+              <button class="button" type="submit" id="auth-submit">Войти ↗</button>
+              <button class="button secondary" type="button" data-mode="login" hidden>Вход</button>
+              <button class="button secondary" type="button" data-mode="register">Регистрация</button>
+              <button class="button secondary" type="button" data-mode="recover">Восстановление</button>
+            </div>
+          </form>
+          <p class="welcome-caption">Тестовая версия. Используй вымышленные данные.</p>
         </div>
-      </form>
-    </section>
-    <section id="diary" class="stack" hidden>
-      <div class="row">
-        <strong id="account-name"></strong>
-        <button class="button secondary" id="logout" type="button">Выйти</button>
-      </div>
-      <aside class="card stack" id="recovery-card" hidden>
-        <strong>Сохрани код восстановления. Он показывается один раз.</strong>
-        <input class="input" id="recovery-code" aria-label="Код восстановления" readonly>
-      </aside>
-      <form class="card stack" id="measurement">
-        <h2>Насколько сильное волнение?</h2>
-        <label>От 0 до 10 <input class="input" name="level" type="number" min="0" max="10" step="1" required inputmode="numeric"></label>
-        <button class="button" type="submit">Сохранить личный замер</button>
-      </form>
-      <h2>Мои замеры</h2>
-      <p id="empty-history" hidden>Здесь появятся сохранённые замеры.</p>
-      <ul class="stack" id="history"></ul>
-    </section>
-  </main>
+        <div class="landscape-scene" aria-hidden="true"><svg class="landscape-art" viewBox="0 0 1200 700" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><filter id="paper-grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" seed="12" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".055"/></feComponentTransfer><feComposite in2="SourceAlpha" operator="in" result="grain"/><feBlend in="SourceGraphic" in2="grain" mode="multiply"/></filter></defs><g filter="url(#paper-grain)"><circle cx="887" cy="166" r="52" fill="var(--semantic-ambient-sun)"/><path d="M259 365C388 339 461 268 579 283C659 294 706 244 802 258C927 277 1008 210 1134 254L1200 500L228 508Z" fill="var(--semantic-ambient-far)"/><path d="M111 444C235 337 365 404 469 356C583 304 660 330 736 364C838 410 998 292 1200 344V627L101 615Z" fill="var(--semantic-ambient-mid)"/><path d="M0 581C135 452 271 454 394 482C531 513 656 422 790 433C949 445 1061 434 1200 481V700H0Z" fill="var(--semantic-ambient-near)"/><path d="M472 700C453 643 483 605 565 580C635 559 775 546 808 511C833 484 784 463 754 451C727 440 709 427 729 412C741 403 771 400 797 394" stroke="var(--semantic-ambient-path)" stroke-width="19" stroke-linecap="round"/><path d="M472 700C453 643 483 605 565 580C635 559 775 546 808 511C833 484 784 463 754 451C727 440 709 427 729 412C741 403 771 400 797 394" stroke="var(--semantic-ambient-stroke)" stroke-width="1" stroke-dasharray="2 12" stroke-linecap="round"/><path d="M883 365C970 342 1064 331 1133 346M301 432C341 426 391 420 439 426M94 584C150 548 202 537 255 542M955 578C1017 562 1114 572 1179 605" stroke="var(--semantic-ambient-stroke)" stroke-width="1" opacity=".5"/><path d="M1037 514V478M1037 504L1025 491M1037 497L1047 486M282 543V522M282 534L274 527M282 532L289 524M1091 534V510M1091 524L1082 515" stroke="var(--semantic-ambient-stroke)" stroke-width="2" stroke-linecap="round"/><circle cx="797" cy="394" r="5" fill="var(--semantic-accent)"/><circle cx="797" cy="394" r="13" stroke="var(--semantic-accent)" opacity=".3"/></g></svg></div>
+      </section>
+      <section id="diary" class="form-width stack-lg" hidden>
+        <aside class="note stack" id="recovery-card" hidden>
+          <label class="field">Сохрани код восстановления. Он показывается один раз.
+            <input id="recovery-code" readonly>
+          </label>
+        </aside>
+        <section>
+          <div class="page-head">
+            <p class="eyebrow">Замер в любой момент</p>
+            <h1>Какое волнение сейчас?</h1>
+            <p class="description">Можно сохранить только число. Описывать ситуацию необязательно.</p>
+          </div>
+          <form class="stack-lg" id="measurement">
+            <fieldset>
+              <legend>Моя оценка от 0 до 10</legend>
+              <div class="scale-grid" id="measurement-scale"></div>
+              <div class="scale-captions"><span>0 · совсем нет волнения</span><span>10 · мой максимум</span></div>
+            </fieldset>
+            <div class="form-footer">
+              <span class="small muted">Для себя</span>
+              <button class="button" type="submit">Сохранить замер →</button>
+            </div>
+          </form>
+        </section>
+        <section class="stack" id="history-section" aria-labelledby="history-title">
+          <p class="eyebrow">Мой дневник</p>
+          <h2 id="history-title">Мои записи и замеры</h2>
+          <p class="muted" id="empty-history" hidden>Здесь появятся сохранённые замеры.</p>
+          <div id="history" role="list"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+  <nav id="mobile-nav" class="account-nav" aria-label="Личный дневник" hidden>
+    <a class="mobile-link add" href="#measurement"><span class="nav-icon" aria-hidden="true">＋</span> Замер</a>
+    <a class="mobile-link" href="#history-section"><span class="nav-icon" aria-hidden="true">▤</span> Записи</a>
+  </nav>
 </body>
 </html>

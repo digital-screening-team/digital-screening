@@ -1,0 +1,9 @@
+@media (max-width: 760px) {
+  #mobile-nav.account-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #diary {
+    padding-bottom: var(--semantic-space-16);
+  }
+}

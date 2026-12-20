@@ -54,9 +54,10 @@ function credentials(data) {
 
 const staticFiles = new Map([
   ['/account/', ['../mvp/account/index.html', 'text/html; charset=utf-8']],
+  ['/account/account.css', ['../mvp/account/account.css', 'text/css']],
   ['/account/app.js', ['../mvp/account/app.js', 'text/javascript; charset=utf-8']],
   ['/assets/tokens.css', ['../assets/tokens.css', 'text/css']],
-  ['/assets/ui.css', ['../assets/ui.css', 'text/css']],
+  ['/mvp/mvp.css', ['../mvp/mvp.css', 'text/css']],
 ]);
 
 export function createDiaryServer({ dbPath, origin }) {
