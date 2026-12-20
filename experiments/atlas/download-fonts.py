@@ -9,5 +9,7 @@ files={
 'Unbounded-OFL.txt':'https://raw.githubusercontent.com/google/fonts/main/ofl/unbounded/OFL.txt'}
 for name,url in files.items():
     data=urllib.request.urlopen(url,timeout=30).read()
+    if name.endswith('.txt'):
+        data=('\n'.join(line.rstrip() for line in data.decode().splitlines())+'\n').encode()
     (root/name).write_bytes(data)
     print(name,len(data))
