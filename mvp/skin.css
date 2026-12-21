@@ -183,3 +183,5 @@ dialog{background:var(--semantic-surface);color:var(--semantic-text);border:1px 
 .oh-ring-top{display:flex;justify-content:space-between;align-items:center;color:var(--semantic-muted)}
 @media (max-width:760px){.oh-ring{width:230px}.oh-ring-stage{height:240px}.oh-bars{height:150px}}
 @media (prefers-reduced-motion:reduce){.oh-ring,.oh-bar-fill{transition:none}}
+.mobile-link .nav-icon svg{display:block;margin:auto}
+.mobile-link.add .nav-icon svg{width:20px;height:20px}
