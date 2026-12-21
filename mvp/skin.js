@@ -34,7 +34,7 @@
     if(top&&!document.getElementById('oh-theme')){var b=document.createElement('button');b.type='button';b.id='oh-theme';b.className='oh-theme';b.innerHTML=SUN;b.addEventListener('click',flip);top.insertBefore(b,top.firstChild);apply(root.dataset.theme);}
     if(!document.querySelector('.oh-aura')){var a=document.createElement('div');a.className='oh-aura';a.setAttribute('aria-hidden','true');a.innerHTML='<i></i><i></i><i></i>';document.body.insertBefore(a,document.body.firstChild);}
     if(document.body.dataset.view==='profile'&&!document.getElementById('oh-tour-again')){var ph=document.querySelector('#main .page-head');if(ph){var tb=document.createElement('button');tb.type='button';tb.id='oh-tour-again';tb.className='button secondary';tb.textContent='Пройти знакомство с главной ещё раз';tb.onclick=function(){location.hash='home';setTimeout(window.OH_TOUR.start,500);};ph.appendChild(tb);}}
-    maybeTour();var n=document.querySelector('[data-oh-num]:not([data-oh-ready])');if(n){n.setAttribute('data-oh-ready','');setLevel(n.textContent);}
+    carry();maybeTour();var n=document.querySelector('[data-oh-num]:not([data-oh-ready])');if(n){n.setAttribute('data-oh-ready','');setLevel(n.textContent);}
   }
 
   /* Знакомство с главной: подсветка настоящих элементов, шаг засчитывается, когда человек сам нажимает. */
@@ -84,6 +84,9 @@
   function maybeTour(){if(tour.i<0&&!tourDone()&&document.body.dataset.view==='home'&&document.querySelector('#measure-form'))setTimeout(function(){if(tour.i<0&&!tourDone())tourStart();},600);}
   addEventListener('hashchange',function(){if(tour.i>=0)setTimeout(tourFocus,400);});
   document.addEventListener('change',function(e){var t=e.target;if(t&&t.name==='anxiety')setLevel(t.value);});
+  /* «Описать ситуацию» с главной переносит выбранную погоду в первый шаг записи. */
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#measure-form [data-action=new-entry]');if(!b)return;var c=document.querySelector('#measure-form input[name=anxiety]:checked');try{if(c)sessionStorage.setItem('oh-carry',c.value);else sessionStorage.removeItem('oh-carry');}catch(err){}},true);
+  function carry(){var v;try{v=sessionStorage.getItem('oh-carry');}catch(err){}if(v===null||v===undefined)return;var f=document.querySelector('#entry-form');if(!f)return;try{sessionStorage.removeItem('oh-carry');}catch(err){}if(f.querySelector('input[name=anxiety]:checked'))return;var r=f.querySelector('input[name=anxiety][value="'+v+'"]');if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));r.dispatchEvent(new Event('input',{bubbles:true}));}}
   document.addEventListener('visibilitychange',function(){root.classList.toggle('oh-paused',document.hidden);});
   new MutationObserver(decorate).observe(document.documentElement,{childList:true,subtree:true});
   if(document.readyState!=='loading')decorate();else document.addEventListener('DOMContentLoaded',decorate);
