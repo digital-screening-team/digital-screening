@@ -41,7 +41,8 @@ body{font-family:var(--semantic-font);background:var(--semantic-ambient-backgrou
 .oh-paused .oh-aura i{animation-play-state:paused}
 @media (max-width:760px){.oh-aura i{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.oh-aura i{animation:none}}
-.demo-strip,.topbar,.app-layout,#mobile-nav,#toast{position:relative;z-index:1}
+.demo-strip,.topbar,.app-layout{position:relative;z-index:1}
+#mobile-nav{position:fixed!important;z-index:20}
 
 /* Шапка и логотип */
 .wordmark{color:var(--semantic-heading);display:flex;align-items:center;gap:10px;text-decoration:none}
@@ -136,3 +137,20 @@ dialog{background:var(--semantic-surface);color:var(--semantic-text);border:1px 
 .back{justify-self:start;align-self:flex-start;width:max-content}
 .practice-card h2,.card h2{font-size:clamp(20px,2vw,24px);font-weight:500;line-height:1.25}
 @media (max-width:760px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px 6px}.chips::-webkit-scrollbar{display:none}.chip{flex:none;white-space:nowrap}}
+
+/* Знакомство с главной */
+.oh-tour{position:fixed;inset:0;z-index:50;pointer-events:none}
+.oh-spot{position:fixed;border-radius:22px;box-shadow:0 0 0 200vmax rgb(8 6 16 / .62),0 0 0 3px var(--oh-a1),0 0 36px var(--oh-a1);transition:left .5s cubic-bezier(.3,1.2,.5,1),top .5s cubic-bezier(.3,1.2,.5,1),width .5s cubic-bezier(.3,1.2,.5,1),height .5s cubic-bezier(.3,1.2,.5,1)}
+.oh-tap{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #fff;animation:oh-tap 1.4s ease-out infinite}
+@keyframes oh-tap{0%{transform:scale(.6);opacity:.95}70%{transform:scale(1.5);opacity:0}100%{opacity:0}}
+.oh-bub{position:fixed;pointer-events:auto;display:flex;gap:14px;padding:18px;border-radius:22px;background:var(--semantic-surface);color:var(--semantic-heading);box-shadow:0 24px 60px rgb(0 0 0 / .4);transition:top .5s cubic-bezier(.3,1.2,.5,1),left .5s cubic-bezier(.3,1.2,.5,1);box-sizing:border-box;max-width:calc(100vw - 32px)}
+.oh-hop{flex:none;animation:oh-hop 2.6s cubic-bezier(.3,1.3,.5,1) infinite}
+@keyframes oh-hop{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-8px)}}
+.oh-bub-body{flex:1;display:grid;gap:6px}
+.oh-dots{display:flex;gap:4px}.oh-dots i{flex:1;height:4px;border-radius:2px;background:var(--semantic-pill)}.oh-dots i.cur{background:var(--semantic-heading)}.oh-dots i.on{background:var(--oh-a1)}
+.oh-bub-t{font-weight:600;font-size:17px}.oh-bub-x{color:var(--semantic-muted);font-size:15px;line-height:1.45}
+.oh-bub-row{display:flex;align-items:center;gap:8px;padding-top:4px}.oh-bub-d{flex:1;font-size:14px;font-weight:600}
+.oh-skip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--semantic-border);background:transparent;color:var(--semantic-heading)}
+.oh-end{display:none}.oh-tour.fin .oh-end{display:inline-flex}.oh-tour.fin .oh-skip,.oh-tour.fin .oh-spot,.oh-tour.fin .oh-tap{display:none}
+.oh-tour.fin{background:rgb(8 6 16 / .62);pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.oh-spot,.oh-bub{transition:none}.oh-tap,.oh-hop{animation:none}}

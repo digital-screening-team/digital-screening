@@ -33,8 +33,55 @@
     var top=document.querySelector('.top-actions');
     if(top&&!document.getElementById('oh-theme')){var b=document.createElement('button');b.type='button';b.id='oh-theme';b.className='oh-theme';b.innerHTML=SUN;b.addEventListener('click',flip);top.insertBefore(b,top.firstChild);apply(root.dataset.theme);}
     if(!document.querySelector('.oh-aura')){var a=document.createElement('div');a.className='oh-aura';a.setAttribute('aria-hidden','true');a.innerHTML='<i></i><i></i><i></i>';document.body.insertBefore(a,document.body.firstChild);}
-    var n=document.querySelector('[data-oh-num]:not([data-oh-ready])');if(n){n.setAttribute('data-oh-ready','');setLevel(n.textContent);}
+    maybeTour();var n=document.querySelector('[data-oh-num]:not([data-oh-ready])');if(n){n.setAttribute('data-oh-ready','');setLevel(n.textContent);}
   }
+
+  /* Знакомство с главной: подсветка настоящих элементов, шаг засчитывается, когда человек сам нажимает. */
+  var TKEY='oh-tour-v1',FIG='<svg viewBox="330 300 520 340" width="56" height="37" aria-hidden="true"><path fill-rule="evenodd" fill="var(--semantic-logo-jump)" d="M376.2 632.8C375.5 632.1 375.0 630.1 375.0 628.4C375.0 621.2 394.0 600.7 411.2 589.5C419.9 583.7 433.6 577.0 436.7 577.0C441.9 577.0 445.1 584.9 441.2 588.2C440.3 589.0 436.9 590.9 433.6 592.4C419.1 598.9 402.4 611.8 392.6 624.1C389.3 628.2 385.9 632.1 385.1 632.8C383.2 634.3 377.8 634.4 376.2 632.8Z M341.0 628.0C339.9 626.9 339.0 625.3 339.0 624.5C339.0 622.3 344.5 611.7 349.3 604.5C354.6 596.5 371.2 580.4 378.4 576.1C383.8 572.9 384.4 572.7 386.8 574.1C393.4 577.8 392.3 582.0 382.8 589.1C370.0 598.6 360.5 609.4 353.6 622.5C352.2 625.1 350.5 627.9 349.9 628.6C348.2 630.6 343.3 630.3 341.0 628.0Z M779.3 613.9C775.0 612.7 771.5 609.1 753.0 587.1C711.2 537.4 710.0 536.2 703.7 533.5C700.9 532.4 679.6 528.1 643.2 521.5C635.6 520.2 630.3 520.7 627.3 523.2C626.4 523.9 620.3 531.0 613.7 539.0C593.8 563.1 585.5 571.6 579.7 574.4C567.7 580.0 560.8 578.9 536.2 567.0L519.7 559.0 L510.3 568.0C498.7 579.2 494.8 581.8 488.7 582.6C474.0 584.6 464.7 571.0 471.2 556.8C473.8 551.3 489.3 530.1 498.7 519.3C504.9 512.1 510.5 509.4 517.1 510.3C519.8 510.7 525.7 513.5 534.4 518.8C557.0 532.5 563.9 535.2 568.2 531.8C569.1 531.1 574.0 524.7 579.1 517.6C585.9 508.0 588.6 503.4 589.2 500.1C590.0 495.8 597.9 477.5 616.3 437.0C622.7 423.1 624.5 418.2 623.6 417.3C623.0 416.7 615.5 413.4 607.0 410.0C578.5 398.5 563.7 390.2 545.3 375.3C532.2 364.8 529.3 360.9 527.7 352.0C526.7 347.1 529.3 338.8 533.1 334.6C539.3 327.5 551.4 324.6 558.8 328.4C560.5 329.3 566.9 335.0 573.1 341.0C579.3 347.1 586.6 354.1 589.4 356.4C600.5 365.9 632.8 381.3 661.0 390.5C670.6 393.6 681.7 398.9 690.4 404.5C699.6 410.4 717.6 418.6 727.2 421.4C743.8 426.2 759.2 425.7 792.5 419.4C812.6 415.5 817.9 415.3 823.5 418.0C826.4 419.4 829.1 421.8 830.8 424.3C833.1 427.8 833.5 429.4 833.5 436.0C833.5 442.7 833.2 444.1 830.8 447.6C825.7 454.8 819.7 457.6 802.6 460.6C776.9 465.0 747.5 466.3 731.9 463.5C720.0 461.4 710.5 458.0 696.1 450.4L683.6 443.8 L681.5 446.4C677.7 451.2 662.6 478.1 662.6 480.3C662.5 482.2 663.6 482.6 673.5 484.6C723.6 494.9 730.1 497.1 739.2 506.2C743.4 510.4 783.1 556.9 787.5 562.7C788.3 563.8 790.6 562.6 798.5 556.9C810.7 548.2 817.1 545.0 822.8 545.0C828.3 545.0 834.0 547.9 836.4 552.0C838.7 556.1 838.9 563.4 836.7 568.0C835.1 571.3 814.5 593.8 800.8 607.2C793.3 614.5 787.6 616.3 779.3 613.9Z M401.0 566.3C396.3 564.6 395.8 559.4 400.0 554.6C409.6 543.7 444.4 527.0 457.6 527.0C461.4 527.0 465.0 529.9 465.0 532.9C465.0 535.5 461.2 540.0 459.0 540.0C451.4 540.0 426.4 551.3 413.5 560.6C405.7 566.1 403.5 567.2 401.0 566.3Z M686.0 392.8C669.0 386.8 658.7 375.0 655.8 358.2C651.9 335.1 668.4 312.8 692.4 308.8C705.7 306.6 719.3 311.4 729.4 321.9C736.0 328.9 739.5 335.8 740.9 345.0C743.9 363.7 734.2 381.9 716.6 390.6C710.3 393.7 707.9 394.3 700.8 394.6C694.0 395.0 691.4 394.7 686.0 392.8Z"/></svg>';
+  var STEPS=[
+    {sel:'#measure-form .scale-grid',hit:'.level',t:'Отметь погоду',x:'Сколько сейчас волнения? 0 — штиль, 10 — твой шторм.',d:'Нажми на число'},
+    {sel:'#measure-form button[type=submit]',t:'Сохрани замер',x:'Одна кнопка — и отметка в дневнике. Описать ситуацию можно потом.',d:'Нажми «Сохранить замер»'},
+    {sel:'.nav-item[href="#history"],.mobile-link[href="#history"]',t:'Твои записи',x:'Здесь все замеры и записи. К любой можно вернуться и дописать, что было потом.',d:'Открой «Записи»'},
+    {sel:'.nav-item[href="#kit"],.mobile-link[href="#kit"]',t:'Аптечка',x:'Когда трудно, здесь практики: для тела, мыслей и действий.',d:'Открой «Аптечку»'},
+    {sel:'.mobile-link.add,.side-bottom [data-action=new-entry]',t:'Новая запись — отовсюду',x:'Эта кнопка есть на любом экране. С неё начинается запись о ситуации.',d:'Нажми её'}
+  ];
+  var tour={i:-1,el:null};
+  function tourDone(){try{return localStorage.getItem(TKEY)==='done';}catch(e){return true;}}
+  function visible(sel){var list=document.querySelectorAll(sel);for(var k=0;k<list.length;k++){var r=list[k].getBoundingClientRect();if(r.width&&r.height)return list[k];}return null;}
+  function tourUI(){
+    if(tour.el)return tour.el;
+    var w=document.createElement('div');w.className='oh-tour';w.innerHTML='<div class="oh-spot" aria-hidden="true"></div><div class="oh-tap" aria-hidden="true"></div><div class="oh-bub" role="dialog" aria-live="polite" aria-label="Знакомство с главной"><div class="oh-hop">'+FIG+'</div><div class="oh-bub-body"><div class="oh-dots"></div><p class="oh-bub-t"></p><p class="oh-bub-x"></p><div class="oh-bub-row"><span class="oh-bub-d"></span><button type="button" class="oh-skip">Пропустить</button><button type="button" class="oh-end button">Начать</button></div></div></div>';
+    document.body.appendChild(w);w.querySelector('.oh-skip').onclick=tourStop;w.querySelector('.oh-end').onclick=tourStop;tour.el=w;return w;
+  }
+  function tourStop(){try{localStorage.setItem(TKEY,'done');}catch(e){}tour.i=-1;if(tour.el){tour.el.remove();tour.el=null;}}
+  function tourPlace(){
+    if(tour.i<0)return;var w=tourUI(),fin=tour.i>=STEPS.length,st=STEPS[tour.i],bub=w.querySelector('.oh-bub'),spot=w.querySelector('.oh-spot'),tap=w.querySelector('.oh-tap');
+    w.classList.toggle('fin',fin);
+    w.querySelector('.oh-dots').innerHTML=STEPS.map(function(_,k){return '<i class="'+(k<tour.i||fin?'on':k===tour.i?'cur':'')+'"></i>';}).join('');
+    w.querySelector('.oh-bub-t').textContent=fin?'Готово!':st.t;
+    w.querySelector('.oh-bub-x').textContent=fin?'Ты знаешь всё главное. Возвращайся, когда захочется: без расписания и без «ты пропустил».':st.x;
+    w.querySelector('.oh-bub-d').textContent=fin?'':st.d;
+    var el=fin?null:visible(st.sel);w.hidden=!fin&&!el;if(!fin&&!el)return;
+    if(fin){bub.style.top='50%';bub.style.left='50%';bub.style.transform='translate(-50%,-50%)';return;}
+    var r=el.getBoundingClientRect(),p=10;
+    spot.style.left=(r.left-p)+'px';spot.style.top=(r.top-p)+'px';spot.style.width=(r.width+2*p)+'px';spot.style.height=(r.height+2*p)+'px';
+    tap.style.left=(r.left+r.width/2)+'px';tap.style.top=(r.top+r.height/2)+'px';
+    var bw=Math.min(420,innerWidth-32),bh=bub.offsetHeight||170,below=r.bottom+p+14+bh<innerHeight;
+    bub.style.transform='none';bub.style.width=bw+'px';
+    bub.style.left=Math.max(16,Math.min(r.left,innerWidth-bw-16))+'px';
+    bub.style.top=(below?r.bottom+p+14:Math.max(16,r.top-p-14-bh))+'px';
+  }
+  function tourFocus(){var st=STEPS[tour.i];var el=st&&visible(st.sel);if(el&&!el.closest('#mobile-nav')){var r=el.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-180)el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}setTimeout(tourPlace,350);tourPlace();}
+  function tourStart(){if(tour.i>=0)return;tour.i=0;tourUI();tourFocus();}
+  document.addEventListener('click',function(e){
+    if(tour.i<0||tour.i>=STEPS.length)return;var st=STEPS[tour.i],el=visible(st.sel);if(!el)return;
+    var hit=st.hit?e.target.closest(st.hit):e.target.closest(st.sel);if(!hit||!el.contains(hit)&&hit!==el)return;
+    var next=tour.i+1;setTimeout(function(){tour.i=next;tourFocus();},450);
+  },true);
+  addEventListener('resize',tourPlace);addEventListener('scroll',tourPlace,{passive:true});
+  window.OH_TOUR={start:function(){try{localStorage.removeItem(TKEY);}catch(e){}tour.i=-1;tourStart();}};
+  function maybeTour(){if(tour.i<0&&!tourDone()&&document.body.dataset.view==='home'&&document.querySelector('#measure-form'))setTimeout(function(){if(tour.i<0&&!tourDone())tourStart();},600);}
+  addEventListener('hashchange',function(){if(tour.i>=0)setTimeout(tourFocus,400);});
   document.addEventListener('change',function(e){var t=e.target;if(t&&t.name==='anxiety')setLevel(t.value);});
   document.addEventListener('visibilitychange',function(){root.classList.toggle('oh-paused',document.hidden);});
   new MutationObserver(decorate).observe(document.documentElement,{childList:true,subtree:true});
