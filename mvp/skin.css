@@ -129,3 +129,7 @@ dialog{background:var(--semantic-surface);color:var(--semantic-text);border:1px 
 .chips{gap:8px}
 .chip{padding:0 16px;border:1px solid var(--semantic-border);border-radius:999px;color:var(--semantic-heading)}
 .chip:has(input:checked),button.chip[aria-pressed=true]{background:var(--semantic-primary);color:var(--semantic-on-primary);border-color:var(--semantic-primary)}
+
+.record-list{display:grid;gap:10px}
+.record-rating strong.oh-w{display:grid;place-items:center;width:52px;height:52px;margin-left:auto;border-radius:16px;font-family:var(--semantic-display-font);font-weight:700;font-size:20px;color:#17122b}
+.oh-w-0{background:var(--semantic-weather-0)}.oh-w-1{background:var(--semantic-weather-1)}.oh-w-2{background:var(--semantic-weather-2)}.oh-w-3{background:var(--semantic-weather-3)}.oh-w-4{background:var(--semantic-weather-4)}.oh-w-5{background:var(--semantic-weather-5)}.oh-w-6{background:var(--semantic-weather-6)}.oh-w-7{background:var(--semantic-weather-7)}.oh-w-8{background:var(--semantic-weather-8)}.oh-w-9{background:var(--semantic-weather-9)}.oh-w-10{background:var(--semantic-weather-10)}.oh-w-9,.oh-w-10{color:#fff!important}
