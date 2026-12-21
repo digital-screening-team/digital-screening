@@ -1,3 +1,4 @@
+import { permissions, report } from './access.mjs';
 import domain from '../mvp/domain.js';
 import { diaryStore } from './state.mjs';
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
@@ -159,8 +160,10 @@ export function createDiaryServer({ dbPath, origin }) {
       return auth(req, res, path);
     }
     const account = identity(req);
+    if (req.method === 'GET' && path === '/api/report')
+      return report(db,diaries,account,new URL(req.url,origin).searchParams.get('game'));
     if (path === '/api/diary') {
-      if (req.method === 'GET') return diaries.read(account);
+      if (req.method === 'GET') return { ...diaries.read(account), rights:permissions(db,account.id) };
       if (req.method === 'POST') {
         const input = await body(req, 2 * 1024 * 1024);
         return diaries.write(identity(req), input);

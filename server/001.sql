@@ -17,3 +17,16 @@ CREATE TABLE IF NOT EXISTS measurements (
   created_at TEXT NOT NULL,
   PRIMARY KEY(account_id, request_id)
 );
+
+CREATE TABLE IF NOT EXISTS game (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS membership (
+  account INTEGER NOT NULL REFERENCES accounts(id),
+  game_id TEXT NOT NULL REFERENCES game(id),
+  role TEXT NOT NULL CHECK(role IN ('participant','organizer')),
+  PRIMARY KEY(account,game_id,role)
+);
+CREATE TABLE IF NOT EXISTS administrators (
+  account INTEGER PRIMARY KEY REFERENCES accounts(id)
+);

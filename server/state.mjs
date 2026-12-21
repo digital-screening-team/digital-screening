@@ -1,3 +1,4 @@
+import { permissions } from './access.mjs';
 import domain from '../mvp/domain.js';
 import scoring from '../mvp/vendor/ius-scoring.js';
 import { isDeepStrictEqual } from 'node:util';
@@ -30,13 +31,14 @@ export function diaryStore(db) {
     const current = read(account);
     if (input.username !== account.username) reject(409, 'Аккаунт изменился.');
     const state = input.state;
+    const ids = permissions(db,account.id).games.map(g=>g.id);
     try {
       if (!domain.isState(state) || state.iusResults.length > 1 ||
-          state.entries.some(e => e.context !== 'life' || e.gameId ||
+          state.entries.some(e => (e.context === 'life' ? !!e.gameId : e.context !== 'game' || !ids.includes(e.gameId)) ||
             (e.anxiety !== null && (!Number.isInteger(e.anxiety) || e.anxiety < 0 || e.anxiety > 10)))) throw Error();
       state.onboarded = true;
       state.persistent = false;
-      state.joinedGameIds = [];
+      state.joinedGameIds = ids;
       const result = state.iusResults[0];
       if (result) Object.assign(result, scoring.score(result.answers));
       if (state.calibrationCompletedAt && !Object.keys(state.anchors).length) throw Error();

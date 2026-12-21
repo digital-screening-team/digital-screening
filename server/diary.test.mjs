@@ -1,3 +1,4 @@
+import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -78,6 +79,36 @@ test('account history across sessions and server restart, with isolation and rec
   assert.equal((await call('measurements/' + data.id, { cookie: b.cookie })).status, 404);
   assert.deepEqual((await call('measurements', { cookie: login.cookie })).result, [first.result]);
 
+  const mine = {cookie:a.cookie}, other = {cookie:b.cookie};
+  assert.equal((await call('report',other)).status,403);
+  assert.equal((await call('report?game=one',other)).status,403);
+  const db = new DatabaseSync(join(directory, 'diary.db'));
+  db.exec(`
+    INSERT INTO game VALUES ('one','Первая'), ('two','Вторая');
+    INSERT INTO membership SELECT id,'one','participant' FROM accounts WHERE username='alpha';
+    INSERT INTO membership SELECT id,'two','participant' FROM accounts WHERE username='alpha';
+    INSERT INTO membership SELECT id,'one','organizer' FROM accounts WHERE username='bravo';
+  `);
+  const diary = (await call('diary',mine)).result;
+  for (const gameId of ['one','two']) diary.state.entries.push({
+    ...diary.state.entries[0], kind:'diary', id:randomUUID(), gameId,context:'game',
+    title:gameId,anchorSnapshot:'private-anchor',thoughts:'detail-'+gameId
+  });
+  diary.state.iusResults=[{total:27,answers:Array(27).fill(1)}];
+  assert.equal((await call('diary',{...mine,data:diary})).status,200);
+  const view=(await call('report?game=one',other)).result;
+  assert.equal(view.length,1);
+  assert.equal(view[0].entries.length,1);
+  assert.equal(view[0].entries[0].thoughts,'detail-one');
+  assert.ok(Number.isInteger(view[0].iusTotal));
+  assert.doesNotMatch(JSON.stringify(view),/private-anchor|answers|detail-two|password|recovery/);
+  assert.equal((await call('report?game=two',other)).status,403);
+  assert.equal((await call('report',other)).status,403);
+  db.exec("INSERT INTO administrators SELECT id FROM accounts WHERE username='bravo'");
+  const full=(await call('report',other)).result;
+  assert.equal(full.find(u=>u.username==='alpha').state.entries.length,3);
+  assert.doesNotMatch(JSON.stringify(full),/password|recovery/);
+  db.close();
   await stop();
   await start();
   assert.deepEqual((await call('measurements', { cookie: login.cookie })).result, [first.result]);
