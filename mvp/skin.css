@@ -133,3 +133,6 @@ dialog{background:var(--semantic-surface);color:var(--semantic-text);border:1px 
 .record-list{display:grid;gap:10px}
 .record-rating strong.oh-w{display:grid;place-items:center;width:52px;height:52px;margin-left:auto;border-radius:16px;font-family:var(--semantic-display-font);font-weight:700;font-size:20px;color:#17122b}
 .oh-w-0{background:var(--semantic-weather-0)}.oh-w-1{background:var(--semantic-weather-1)}.oh-w-2{background:var(--semantic-weather-2)}.oh-w-3{background:var(--semantic-weather-3)}.oh-w-4{background:var(--semantic-weather-4)}.oh-w-5{background:var(--semantic-weather-5)}.oh-w-6{background:var(--semantic-weather-6)}.oh-w-7{background:var(--semantic-weather-7)}.oh-w-8{background:var(--semantic-weather-8)}.oh-w-9{background:var(--semantic-weather-9)}.oh-w-10{background:var(--semantic-weather-10)}.oh-w-9,.oh-w-10{color:#fff!important}
+.back{justify-self:start;align-self:flex-start;width:max-content}
+.practice-card h2,.card h2{font-size:clamp(20px,2vw,24px);font-weight:500;line-height:1.25}
+@media (max-width:760px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px 6px}.chips::-webkit-scrollbar{display:none}.chip{flex:none;white-space:nowrap}}
