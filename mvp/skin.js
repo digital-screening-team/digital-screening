@@ -33,6 +33,7 @@
     var top=document.querySelector('.top-actions');
     if(top&&!document.getElementById('oh-theme')){var b=document.createElement('button');b.type='button';b.id='oh-theme';b.className='oh-theme';b.innerHTML=SUN;b.addEventListener('click',flip);top.insertBefore(b,top.firstChild);apply(root.dataset.theme);}
     if(!document.querySelector('.oh-aura')){var a=document.createElement('div');a.className='oh-aura';a.setAttribute('aria-hidden','true');a.innerHTML='<i></i><i></i><i></i>';document.body.insertBefore(a,document.body.firstChild);}
+    if(document.body.dataset.view==='profile'&&!document.getElementById('oh-tour-again')){var ph=document.querySelector('#main .page-head');if(ph){var tb=document.createElement('button');tb.type='button';tb.id='oh-tour-again';tb.className='button secondary';tb.textContent='Пройти знакомство с главной ещё раз';tb.onclick=function(){location.hash='home';setTimeout(window.OH_TOUR.start,500);};ph.appendChild(tb);}}
     maybeTour();var n=document.querySelector('[data-oh-num]:not([data-oh-ready])');if(n){n.setAttribute('data-oh-ready','');setLevel(n.textContent);}
   }
 

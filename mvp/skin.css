@@ -154,3 +154,4 @@ dialog{background:var(--semantic-surface);color:var(--semantic-text);border:1px 
 .oh-end{display:none}.oh-tour.fin .oh-end{display:inline-flex}.oh-tour.fin .oh-skip,.oh-tour.fin .oh-spot,.oh-tour.fin .oh-tap{display:none}
 .oh-tour.fin{background:rgb(8 6 16 / .62);pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.oh-spot,.oh-bub{transition:none}.oh-tap,.oh-hop{animation:none}}
+#oh-tour-again{justify-self:start;width:max-content}
