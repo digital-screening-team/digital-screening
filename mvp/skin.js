@@ -34,6 +34,7 @@
     if(top&&!document.getElementById('oh-theme')){var b=document.createElement('button');b.type='button';b.id='oh-theme';b.className='oh-theme';b.innerHTML=SUN;b.addEventListener('click',flip);top.insertBefore(b,top.firstChild);apply(root.dataset.theme);}
     if(!document.querySelector('.oh-aura')){var a=document.createElement('div');a.className='oh-aura';a.setAttribute('aria-hidden','true');a.innerHTML='<i></i><i></i><i></i>';document.body.insertBefore(a,document.body.firstChild);}
     if(document.body.dataset.view==='profile'&&!document.getElementById('oh-tour-again')){var ph=document.querySelector('#main .page-head');if(ph){var tb=document.createElement('button');tb.type='button';tb.id='oh-tour-again';tb.className='button secondary';tb.textContent='Пройти знакомство с главной ещё раз';tb.onclick=function(){location.hash='home';setTimeout(window.OH_TOUR.start,500);};ph.appendChild(tb);}}
+    var rg=document.querySelector('.oh-ring:not([data-ready])');if(rg){rg.setAttribute('data-ready','');ringLayout(rg);}
     carry();maybeTour();var n=document.querySelector('[data-oh-num]:not([data-oh-ready])');if(n){n.setAttribute('data-oh-ready','');setLevel(n.textContent);}
   }
 
@@ -83,6 +84,20 @@
   window.OH_TOUR={start:function(){try{localStorage.removeItem(TKEY);}catch(e){}tour.i=-1;tourStart();}};
   function maybeTour(){if(tour.i<0&&!tourDone()&&document.body.dataset.view==='home'&&document.querySelector('#measure-form'))setTimeout(function(){if(tour.i<0&&!tourDone())tourStart();},600);}
   addEventListener('hashchange',function(){if(tour.i>=0)setTimeout(tourFocus,400);});
+
+  /* Неделя: выбор дня. Кольцо: поворот к следующей записи. Стили задаются через CSSOM — это разрешено CSP сервера. */
+  document.addEventListener('click',function(e){
+    var day=e.target.closest&&e.target.closest('[data-oh-day]');
+    if(day){var k=day.dataset.ohDay;document.querySelectorAll('[data-oh-day]').forEach(function(b){b.setAttribute('aria-pressed',String(b===day));});document.querySelectorAll('[data-oh-panel]').forEach(function(p){p.hidden=p.dataset.ohPanel!==k;});return;}
+    var rb=e.target.closest&&e.target.closest('[data-oh-ring]');
+    if(rb){var ring=document.querySelector('.oh-ring');if(!ring)return;var c=+ring.dataset.count,i=((+(ring.dataset.i||0)+Number(rb.dataset.ohRing))%c+c)%c;ring.dataset.i=i;ringLayout(ring);}
+  });
+  function ringLayout(ring){
+    var n=+ring.dataset.n,i=+(ring.dataset.i||0),w=ring.offsetWidth||280,R=Math.round(w/2/Math.tan(Math.PI/n))+24;
+    ring.querySelectorAll('[data-oh-card]').forEach(function(c){var k=+c.dataset.ohCard,front=k===i;c.style.transform='rotateY('+(k*360/n)+'deg) translateZ('+R+'px)';c.classList.toggle('oh-front',front);if(front){c.removeAttribute('tabindex');c.removeAttribute('aria-hidden');}else{c.setAttribute('tabindex','-1');c.setAttribute('aria-hidden','true');}});
+    ring.style.transform='translateZ(-'+R+'px) rotateY('+(-i*360/n)+'deg)';
+  }
+  addEventListener('resize',function(){var r=document.querySelector('.oh-ring');if(r)ringLayout(r);});
   document.addEventListener('change',function(e){var t=e.target;if(t&&t.name==='anxiety')setLevel(t.value);});
   /* «Описать ситуацию» с главной переносит выбранную погоду в первый шаг записи. */
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#measure-form [data-action=new-entry]');if(!b)return;var c=document.querySelector('#measure-form input[name=anxiety]:checked');try{if(c)sessionStorage.setItem('oh-carry',c.value);else sessionStorage.removeItem('oh-carry');}catch(err){}},true);
