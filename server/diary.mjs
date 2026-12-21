@@ -1,4 +1,5 @@
-import { permissions, report } from './access.mjs';
+import { schedule } from './backups.mjs';
+import { permissions, report, manage } from './access.mjs';
 import domain from '../mvp/domain.js';
 import { diaryStore } from './state.mjs';
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
@@ -56,9 +57,12 @@ function credentials(data) {
 }
 
 const staticFiles = new Map([
+  ...Object.entries({'atlas.css':'text/css','atlas.js':'text/javascript','assets/relief.svg':'image/svg+xml',
+    'assets/golos-regular.ttf':'font/ttf','assets/golos-semibold.ttf':'font/ttf','assets/unbounded-medium.ttf':'font/ttf'})
+    .map(([name,type])=>['/diary/'+name,['../experiments/atlas/'+name,type]]),
   ['/diary/', ['../mvp/account/diary.html', 'text/html; charset=utf-8']],
   ['/diary/mvp.css', ['../mvp/mvp.css', 'text/css']],
-  ...['app.js','data.js','domain.js','vendor/ius-scoring.js','account/sync.js'].map(name =>
+  ...['app.js','data.js','domain.js','vendor/ius-scoring.js','account/sync.js','account/games.js'].map(name =>
     ['/diary/' + name, ['../mvp/' + name, 'text/javascript; charset=utf-8']]),
   ['/account/', ['../mvp/account/index.html', 'text/html; charset=utf-8']],
   ['/account/account.css', ['../mvp/account/account.css', 'text/css']],
@@ -160,6 +164,10 @@ export function createDiaryServer({ dbPath, origin }) {
       return auth(req, res, path);
     }
     const account = identity(req);
+    if (path === '/api/games' && ['GET','POST'].includes(req.method)) {
+      const input = req.method==='POST' ? await body(req) : null;
+      return manage(db,identity(req),input);
+    }
     if (req.method === 'GET' && path === '/api/report')
       return report(db,diaries,account,new URL(req.url,origin).searchParams.get('game'));
     if (path === '/api/diary') {
@@ -233,6 +241,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   process.umask(0o077);
   const port = Number(process.env.DIARY_PORT || 53188);
   const origin = process.env.DIARY_ORIGIN || `http://127.0.0.1:${port}`;
-  createDiaryServer({ dbPath: process.env.DIARY_DB || 'private-data/diary.sqlite', origin })
-    .listen(port, '127.0.0.1', () => console.log(`Дневник: ${origin}/account/`));
+  const dbPath=process.env.DIARY_DB || 'private-data/diary.sqlite';
+  createDiaryServer({ dbPath, origin })
+    .listen(port, '127.0.0.1', () => {
+      schedule(dbPath,process.env.DIARY_BACKUPS || resolve(dirname(dbPath),'backups'));
+      console.log(`Дневник: ${origin}/account/`);
+    });
 }

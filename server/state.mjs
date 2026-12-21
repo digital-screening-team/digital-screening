@@ -31,10 +31,11 @@ export function diaryStore(db) {
     const current = read(account);
     if (input.username !== account.username) reject(409, 'Аккаунт изменился.');
     const state = input.state;
+    const previousGames = new Map(current.state.entries.filter(e=>e.context==='game').map(e=>[e.id,e.gameId]));
     const ids = permissions(db,account.id).games.map(g=>g.id);
     try {
       if (!domain.isState(state) || state.iusResults.length > 1 ||
-          state.entries.some(e => (e.context === 'life' ? !!e.gameId : e.context !== 'game' || !ids.includes(e.gameId)) ||
+          state.entries.some(e => (e.context === 'life' ? !!e.gameId : e.context !== 'game' || (!ids.includes(e.gameId) && previousGames.get(e.id)!==e.gameId)) ||
             (e.anxiety !== null && (!Number.isInteger(e.anxiety) || e.anxiety < 0 || e.anxiety > 10)))) throw Error();
       state.onboarded = true;
       state.persistent = false;

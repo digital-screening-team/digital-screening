@@ -1,0 +1,23 @@
+[Unit]
+Description=School diary
+After=network.target
+
+[Service]
+User=diary
+WorkingDirectory=/opt/diary
+StateDirectory=diary
+StateDirectoryMode=0700
+Environment=DIARY_DB=/var/lib/diary/diary.sqlite
+Environment=DIARY_BACKUPS=/var/backups/diary
+Environment=DIARY_ORIGIN=https://diary.example.org
+ExecStart=/usr/bin/node server/diary.mjs
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/backups/diary
+
+[Install]
+WantedBy=multi-user.target

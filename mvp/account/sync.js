@@ -99,6 +99,7 @@
         } catch { line(panel,'Не удалось получить данные. Проверь доступ.'); }
       };
     }
+    if (rights.admin) window.setupGameManager(logout);
     if (rights.admin) reportButton('Администратор');
     for (const game of rights.organized) reportButton('Организатор · '+game.name,game.id);
 
