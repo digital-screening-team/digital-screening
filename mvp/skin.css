@@ -185,3 +185,4 @@ dialog{background:var(--semantic-surface);color:var(--semantic-text);border:1px 
 @media (prefers-reduced-motion:reduce){.oh-ring,.oh-bar-fill{transition:none}}
 .mobile-link .nav-icon svg{display:block;margin:auto}
 .mobile-link.add .nav-icon svg{width:20px;height:20px}
+.oh-ring-stage{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.oh-ring-card{-webkit-user-drag:none}

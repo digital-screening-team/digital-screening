@@ -90,7 +90,7 @@
     var day=e.target.closest&&e.target.closest('[data-oh-day]');
     if(day){var k=day.dataset.ohDay;document.querySelectorAll('[data-oh-day]').forEach(function(b){b.setAttribute('aria-pressed',String(b===day));});document.querySelectorAll('[data-oh-panel]').forEach(function(p){p.hidden=p.dataset.ohPanel!==k;});return;}
     var rb=e.target.closest&&e.target.closest('[data-oh-ring]');
-    if(rb){var ring=document.querySelector('.oh-ring');if(!ring)return;var c=+ring.dataset.count,i=((+(ring.dataset.i||0)+Number(rb.dataset.ohRing))%c+c)%c;ring.dataset.i=i;ringLayout(ring);}
+    if(rb){ringStep(Number(rb.dataset.ohRing));}
   });
   function ringLayout(ring){
     var n=+ring.dataset.n,i=+(ring.dataset.i||0),w=ring.offsetWidth||280,R=Math.round(w/2/Math.tan(Math.PI/n))+24;
@@ -98,6 +98,16 @@
     ring.style.transform='translateZ(-'+R+'px) rotateY('+(-i*360/n)+'deg)';
   }
   addEventListener('resize',function(){var r=document.querySelector('.oh-ring');if(r)ringLayout(r);});
+  /* Свайп по кольцу: пальцем или мышью; вертикальная прокрутка страницы не мешает. */
+  function ringStep(d){var ring=document.querySelector('.oh-ring');if(!ring)return;var c=+ring.dataset.count,i=((+(ring.dataset.i||0)+d)%c+c)%c;ring.dataset.i=i;ringLayout(ring);}
+  var sw=null;
+  document.addEventListener('pointerdown',function(e){var st=e.target.closest&&e.target.closest('.oh-ring-stage');if(st)sw={x:e.clientX,y:e.clientY,moved:false};},{passive:true});
+  document.addEventListener('pointermove',function(e){if(sw&&Math.abs(e.clientX-sw.x)>10)sw.moved=true;},{passive:true});
+  document.addEventListener('pointerup',function(e){if(!sw)return;var dx=e.clientX-sw.x,dy=e.clientY-sw.y,s=sw;sw=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){ringStep(dx<0?1:-1);s.swiped=true;window.__ohSwiped=Date.now();}});
+  document.addEventListener('pointercancel',function(){sw=null;});
+  document.addEventListener('click',function(e){if(window.__ohSwiped&&Date.now()-window.__ohSwiped<350&&e.target.closest&&e.target.closest('.oh-ring-stage')){e.preventDefault();e.stopPropagation();}},true);
+  document.addEventListener('keydown',function(e){if(!(e.target.closest&&e.target.closest('.oh-ring-wrap')))return;if(e.key==='ArrowRight'){ringStep(1);e.preventDefault();}if(e.key==='ArrowLeft'){ringStep(-1);e.preventDefault();}});
+
   document.addEventListener('change',function(e){var t=e.target;if(t&&t.name==='anxiety')setLevel(t.value);});
   /* «Описать ситуацию» с главной переносит выбранную погоду в первый шаг записи. */
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#measure-form [data-action=new-entry]');if(!b)return;var c=document.querySelector('#measure-form input[name=anxiety]:checked');try{if(c)sessionStorage.setItem('oh-carry',c.value);else sessionStorage.removeItem('oh-carry');}catch(err){}},true);
