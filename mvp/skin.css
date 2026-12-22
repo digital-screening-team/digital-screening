@@ -189,3 +189,15 @@ dialog{background:var(--semantic-surface);color:var(--semantic-text);border:1px 
 .oh-draft{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-radius:22px;border:1px dashed var(--semantic-border);background:transparent}
 .oh-draft strong{display:block;font-size:16px;margin:2px 0}
 .oh-draft .button{flex:none}
+
+/* Кто видит записи: один раз при регистрации и в первом знакомстве; в записях — одна короткая строка */
+.oh-access{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--semantic-muted);margin:0}
+.oh-who{display:grid;gap:12px}
+.oh-who-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.oh-who-list li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--semantic-pill)}
+.oh-who-list strong{display:block;font-size:15px}.oh-who-list small{display:block;color:var(--semantic-muted);font-size:14px;line-height:1.45;margin-top:2px}
+.oh-dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px}
+.oh-dot-me{background:var(--semantic-kit-body)}.oh-dot-game{background:var(--semantic-kit-act)}.oh-dot-admin{background:var(--semantic-kit-mind)}
+/* Радио-карточки: кружок внутри карточки, а не на рамке */
+.choice{display:flex;gap:14px;align-items:flex-start;padding:16px 18px}
+.choice input[type=radio]{flex:none;margin:3px 0 0;width:20px;height:20px;accent-color:var(--semantic-heading);position:static}

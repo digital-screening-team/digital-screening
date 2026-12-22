@@ -40,8 +40,11 @@
           <label class="field" id="recovery-field" hidden>Код восстановления
             <input name="recovery" maxlength="43" autocomplete="off" spellcheck="false">
           </label>
+
+          <section class="oh-who stack" id="who-sees" hidden aria-labelledby="who-title"><h2 id="who-title">Кто увидит твои записи</h2><ul class="oh-who-list"><li><span class="oh-dot oh-dot-me" aria-hidden="true"></span><span><strong>Ты</strong><small>Всё: замеры, записи, наблюдения и результат анкеты.</small></span></li><li><span class="oh-dot oh-dot-game" aria-hidden="true"></span><span><strong>Организатор игры</strong><small>Только записи, которые ты отметишь «Для игры» в его игре, и итоговый балл IUS. Твой личный дневник — нет.</small></span></li><li><span class="oh-dot oh-dot-admin" aria-hidden="true"></span><span><strong>Администратор дневника</strong><small>Все записи и результаты — чтобы помочь, если что-то пойдёт не так.</small></span></li></ul><p class="small">Каждый раз, сохраняя запись, ты сам выбираешь: «Для себя» или «Для игры». Создавая аккаунт, ты соглашаешься с этим.</p></section>
           <button class="button" type="submit" id="auth-submit">Войти</button>
         </form>
+
         <div class="auth-links">
           <button class="text-button" type="button" data-mode="login" hidden>Вернуться ко входу</button>
           <button class="text-button" type="button" data-mode="register">Создать аккаунт</button>
