@@ -208,3 +208,14 @@ dialog{background:var(--semantic-surface);color:var(--semantic-text);border:1px 
 .oh-hello-mark{color:var(--semantic-heading);animation:oh-hop 2.6s cubic-bezier(.3,1.3,.5,1) infinite;width:max-content}
 .oh-hello-mark .oh-mark{width:140px;height:107px}
 @media (prefers-reduced-motion:reduce){.oh-hello-mark{animation:none}}
+
+/* Наведение: один язык для всех кнопок. Цвет текста не меняется, фон только слегка плотнеет. */
+.button,.back,.text-link,.pill-link,.chip,.nav-item{transition:background-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.button:hover{background:var(--semantic-primary);color:var(--semantic-on-primary);text-decoration:none;transform:translateY(-1px);box-shadow:0 8px 20px -12px var(--semantic-primary)}
+.button.secondary:hover,.button.ghost:hover,.back:hover,.text-link:hover,.pill-link:hover{background:color-mix(in srgb,var(--semantic-heading) 14%,transparent);color:var(--semantic-heading);text-decoration:none}
+.button.danger:hover{background:var(--semantic-error-bg);color:var(--semantic-error);transform:none;box-shadow:none}
+.nav-item:hover{color:var(--semantic-heading)}
+.nav-item[aria-current=page]:hover{color:var(--semantic-on-primary)}
+/* «Отметить состояние» в шапке — обычная главная кнопка, а не пустая плашка */
+.side-bottom .button{background:var(--semantic-primary);color:var(--semantic-on-primary);padding:0 20px;font-weight:600;min-height:44px}
+@media (prefers-reduced-motion:reduce){.button:hover{transform:none}}
