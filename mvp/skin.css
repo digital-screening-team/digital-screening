@@ -201,3 +201,10 @@ dialog{background:var(--semantic-surface);color:var(--semantic-text);border:1px 
 /* Радио-карточки: кружок внутри карточки, а не на рамке */
 .choice{display:flex;gap:14px;align-items:flex-start;padding:16px 18px}
 .choice input[type=radio]{flex:none;margin:3px 0 0;width:20px;height:20px;accent-color:var(--semantic-heading);position:static}
+
+/* Первый шаг: имя */
+.oh-hello{padding:56px 0 64px}
+.oh-hello h1{font-size:clamp(32px,5vw,52px);line-height:1.05}
+.oh-hello-mark{color:var(--semantic-heading);animation:oh-hop 2.6s cubic-bezier(.3,1.3,.5,1) infinite;width:max-content}
+.oh-hello-mark .oh-mark{width:140px;height:107px}
+@media (prefers-reduced-motion:reduce){.oh-hello-mark{animation:none}}

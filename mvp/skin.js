@@ -15,10 +15,15 @@
   var root=document.documentElement,KEY='oh-theme';
   function stored(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
   function apply(t){root.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0d0a18':'#f6f3fb';var b=document.getElementById('oh-theme');if(b){b.setAttribute('aria-label',t==='dark'?'Включить светлую тему':'Включить тёмную тему');b.dataset.mode=t;}}
-  apply(stored()||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
+  // Тема устройства — по умолчанию и вживую. Ручной выбор держится, пока система не сменит тему сама.
+  var sys=matchMedia('(prefers-color-scheme: dark)');
+  function system(){return sys.matches?'dark':'light';}
+  apply(stored()||system());
+  function onSystem(){try{localStorage.removeItem(KEY);}catch(err){}apply(system());}
+  if(sys.addEventListener)sys.addEventListener('change',onSystem);else if(sys.addListener)sys.addListener(onSystem);
   function flip(e){
     var next=root.dataset.theme==='dark'?'light':'dark';
-    try{localStorage.setItem(KEY,next);}catch(err){}
+    try{if(next===system())localStorage.removeItem(KEY);else localStorage.setItem(KEY,next);}catch(err){}
     var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(!document.startViewTransition||reduce){apply(next);return;}
     var b=e.currentTarget.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
@@ -29,6 +34,7 @@
   var SUN='<svg class="oh-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="oh-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
   function decorate(){
     if(!document.body)return;
+    var hm=document.querySelector('.oh-hello-mark:empty');if(hm)hm.innerHTML=LOGO.split('</svg>')[0]+'</svg>';
     var w=document.querySelector('.wordmark');if(w&&!w.querySelector('.oh-mark'))w.innerHTML=LOGO;
     var top=document.querySelector('.top-actions');
     if(top&&!document.getElementById('oh-theme')){var b=document.createElement('button');b.type='button';b.id='oh-theme';b.className='oh-theme';b.innerHTML=SUN;b.addEventListener('click',flip);top.insertBefore(b,top.firstChild);apply(root.dataset.theme);}
