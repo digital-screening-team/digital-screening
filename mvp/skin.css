@@ -186,3 +186,6 @@ dialog{background:var(--semantic-surface);color:var(--semantic-text);border:1px 
 .mobile-link .nav-icon svg{display:block;margin:auto}
 .mobile-link.add .nav-icon svg{width:20px;height:20px}
 .oh-ring-stage{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.oh-ring-card{-webkit-user-drag:none}
+.oh-draft{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-radius:22px;border:1px dashed var(--semantic-border);background:transparent}
+.oh-draft strong{display:block;font-size:16px;margin:2px 0}
+.oh-draft .button{flex:none}
