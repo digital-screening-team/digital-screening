@@ -57,9 +57,6 @@ function credentials(data) {
 }
 
 const staticFiles = new Map([
-  ...Object.entries({'atlas.css':'text/css','atlas.js':'text/javascript','assets/relief.svg':'image/svg+xml',
-    'assets/golos-regular.ttf':'font/ttf','assets/golos-semibold.ttf':'font/ttf','assets/unbounded-medium.ttf':'font/ttf'})
-    .map(([name,type])=>['/diary/'+name,['../experiments/atlas/'+name,type]]),
   ['/diary/', ['../mvp/account/diary.html', 'text/html; charset=utf-8']],
   ['/diary/mvp.css', ['../mvp/mvp.css', 'text/css']],
   ['/diary/skin.css', ['../mvp/skin.css', 'text/css']],
