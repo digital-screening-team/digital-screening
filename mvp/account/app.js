@@ -61,6 +61,7 @@ function setMode(nextMode) {
   }
   $('auth-submit').textContent = submit;
   $('recovery-field').hidden = !recovery;
+  $('who-sees').hidden = mode !== 'register';
   auth.elements.recovery.required = recovery;
   auth.elements.password.autocomplete = mode === 'login' ? 'current-password' : 'new-password';
   $('password-label').textContent = recovery ? 'Новый пароль' : 'Пароль';

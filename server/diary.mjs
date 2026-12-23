@@ -57,11 +57,12 @@ function credentials(data) {
 }
 
 const staticFiles = new Map([
-  ...Object.entries({'atlas.css':'text/css','atlas.js':'text/javascript','assets/relief.svg':'image/svg+xml',
-    'assets/golos-regular.ttf':'font/ttf','assets/golos-semibold.ttf':'font/ttf','assets/unbounded-medium.ttf':'font/ttf'})
-    .map(([name,type])=>['/diary/'+name,['../experiments/atlas/'+name,type]]),
   ['/diary/', ['../mvp/account/diary.html', 'text/html; charset=utf-8']],
   ['/diary/mvp.css', ['../mvp/mvp.css', 'text/css']],
+  ['/diary/skin.css', ['../mvp/skin.css', 'text/css']],
+  ['/diary/skin.js', ['../mvp/skin.js', 'text/javascript; charset=utf-8']],
+  ...['Onest-OFL.txt','Unbounded-OFL.txt','onest-cyrillic-400-normal.woff2','onest-cyrillic-500-normal.woff2','onest-cyrillic-600-normal.woff2','onest-latin-400-normal.woff2','onest-latin-500-normal.woff2','onest-latin-600-normal.woff2','unbounded-cyrillic-300-normal.woff2','unbounded-cyrillic-500-normal.woff2','unbounded-cyrillic-700-normal.woff2','unbounded-latin-300-normal.woff2','unbounded-latin-500-normal.woff2','unbounded-latin-700-normal.woff2'].filter(name => name.endsWith('.woff2'))
+    .map(name => ['/diary/fonts/' + name, ['../mvp/fonts/' + name, 'font/woff2']]),
   ...['app.js','data.js','domain.js','vendor/ius-scoring.js','account/sync.js','account/games.js'].map(name =>
     ['/diary/' + name, ['../mvp/' + name, 'text/javascript; charset=utf-8']]),
   ['/account/', ['../mvp/account/index.html', 'text/html; charset=utf-8']],

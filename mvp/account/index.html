@@ -3,10 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f7fb">
+  <meta name="theme-color" content="#0d0a18">
   <title>Открытый ход · Личный дневник</title>
   <link rel="stylesheet" href="/assets/tokens.css">
   <link rel="stylesheet" href="/account/account.css">
+  <link rel="stylesheet" href="/diary/skin.css">
+  <script src="/diary/skin.js"></script>
   <script defer src="/account/app.js"></script>
 </head>
 <body>
@@ -17,6 +19,7 @@
         <span class="school-mark"><img src="/account/mars-emblem.png" alt="МАРС" width="54" height="54"></span>
         <span>Личный дневник</span>
       </a>
+      <div class="top-actions"></div>
     </div>
   </header>
   <main class="shell" id="main">
@@ -37,8 +40,11 @@
           <label class="field" id="recovery-field" hidden>Код восстановления
             <input name="recovery" maxlength="43" autocomplete="off" spellcheck="false">
           </label>
+
+          <section class="oh-who stack" id="who-sees" hidden aria-labelledby="who-title"><h2 id="who-title">Кто увидит твои записи</h2><ul class="oh-who-list"><li><span class="oh-dot oh-dot-me" aria-hidden="true"></span><span><strong>Ты</strong><small>Всё: замеры, записи, наблюдения и результат анкеты.</small></span></li><li><span class="oh-dot oh-dot-game" aria-hidden="true"></span><span><strong>Организатор игры</strong><small>Только записи, которые ты отметишь «Для игры» в его игре, и итоговый балл IUS. Твой личный дневник — нет.</small></span></li><li><span class="oh-dot oh-dot-admin" aria-hidden="true"></span><span><strong>Администратор дневника</strong><small>Все записи и результаты — чтобы помочь, если что-то пойдёт не так.</small></span></li></ul><p class="small">Каждый раз, сохраняя запись, ты сам выбираешь: «Для себя» или «Для игры». Создавая аккаунт, ты соглашаешься с этим.</p></section>
           <button class="button" type="submit" id="auth-submit">Войти</button>
         </form>
+
         <div class="auth-links">
           <button class="text-button" type="button" data-mode="login" hidden>Вернуться ко входу</button>
           <button class="text-button" type="button" data-mode="register">Создать аккаунт</button>

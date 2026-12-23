@@ -1,0 +1,221 @@
+/* Открытый ход · «Внутренняя погода». Визуальный слой поверх mvp.css.
+   Цвета — только из design/tokens.json (semantic.*). Тёмная тема переназначает семантические токены. */
+/* Шрифты лежат локально (SIL OFL, лицензии в mvp/fonts): без внешних запросов и задержек. */
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/unbounded-cyrillic-300-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/unbounded-latin-300-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/unbounded-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/unbounded-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/unbounded-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/unbounded-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Onest';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/onest-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Onest';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/onest-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Onest';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/onest-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Onest';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/onest-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Onest';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/onest-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Onest';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/onest-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+[data-theme=dark]{
+  --semantic-background:var(--primitive-oh-night-bg);--semantic-ambient-background:var(--primitive-oh-night-bg);
+  --semantic-surface:var(--primitive-oh-night-surface);--semantic-surface-soft:var(--primitive-oh-night-pill);
+  --semantic-heading:var(--primitive-oh-night-ink);--semantic-text:var(--primitive-oh-night-ink);--semantic-muted:var(--primitive-oh-night-sub);
+  --semantic-primary:var(--primitive-oh-night-ink);--semantic-primary-hover:var(--primitive-oh-night-sub);--semantic-on-primary:var(--primitive-oh-night-bg);
+  --semantic-border:var(--primitive-oh-night-line);--semantic-input-border:var(--primitive-oh-night-sub);--semantic-focus:var(--primitive-oh-night-ink);
+  --semantic-success:var(--primitive-oh-night-ok);--semantic-glass:var(--primitive-oh-night-glass);--semantic-pill:var(--primitive-oh-night-pill);
+  --semantic-field:var(--primitive-oh-night-field);--semantic-nav-bg:var(--primitive-oh-night-nav);
+  --semantic-error-bg:rgb(172 32 55 / .18);--semantic-success-bg:rgb(191 245 226 / .1);--semantic-error:#ffb3bf;
+  color-scheme:dark;
+}
+:root{--oh-a1:#ffd36e;--oh-a2:#7fd9e6;--oh-a3:#f7b2cf;color-scheme:light}
+body{font-family:var(--semantic-font);background:var(--semantic-ambient-background);color:var(--semantic-text);transition:background-color .3s ease}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+
+/* Аура: мягкие градиенты без filter:blur — двигаем только transform. Зерно — лёгкий повторяющийся фон. */
+.oh-aura{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.oh-aura i{position:absolute;border-radius:50%;opacity:.55;will-change:transform;transition:background .9s ease}
+[data-theme=light] .oh-aura i{opacity:.5}
+.oh-aura i:nth-child(1){width:70vmax;height:70vmax;left:30%;top:-30vmax;background:radial-gradient(closest-side,var(--oh-a1),transparent);animation:oh-d1 16s ease-in-out infinite alternate}
+.oh-aura i:nth-child(2){width:60vmax;height:60vmax;left:55%;top:-10vmax;background:radial-gradient(closest-side,var(--oh-a2),transparent);animation:oh-d2 20s ease-in-out infinite alternate}
+.oh-aura i:nth-child(3){width:55vmax;height:55vmax;left:-15%;top:5vmax;background:radial-gradient(closest-side,var(--oh-a3),transparent);animation:oh-d3 13s ease-in-out infinite alternate}
+@keyframes oh-d1{to{transform:translate(4vmax,-3vmax) scale(1.1)}}
+@keyframes oh-d2{to{transform:translate(-5vmax,4vmax) scale(.92)}}
+@keyframes oh-d3{to{transform:translate(3vmax,5vmax) scale(1.12)}}
+.oh-paused .oh-aura i{animation-play-state:paused}
+@media (max-width:760px){.oh-aura i{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.oh-aura i{animation:none}}
+.demo-strip,.topbar,.app-layout{position:relative;z-index:1}
+#mobile-nav{position:fixed!important;z-index:20}
+
+/* Шапка и логотип */
+.wordmark{color:var(--semantic-heading);display:flex;align-items:center;gap:10px;text-decoration:none}
+.oh-mark{width:50px;height:38px}.oh-word{width:150px;height:27px}
+.top-actions{display:flex;align-items:center;gap:8px}
+.oh-theme,.avatar{width:44px;height:44px;border-radius:50%;border:1px solid var(--semantic-border);background:var(--semantic-pill);color:var(--semantic-heading);display:grid;place-items:center;padding:0;position:relative}
+.oh-theme svg{position:absolute;width:20px;height:20px;transition:opacity .45s ease,transform .55s cubic-bezier(.3,1.3,.5,1)}
+.oh-theme[data-mode=dark] .oh-moon,.oh-theme[data-mode=light] .oh-sun{opacity:0;transform:rotate(-90deg) scale(.4)}
+.version{display:none}
+.demo-strip{background:transparent;color:var(--semantic-muted)}
+.demo-strip button{color:var(--semantic-muted)}
+
+/* Навигация: пилюля с подложкой у активного пункта */
+.nav-list{display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--semantic-nav-bg);border:1px solid var(--semantic-border);width:max-content;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.nav-item{border:0!important;border-radius:999px;padding:0 18px;min-height:40px;display:flex;align-items:center;gap:8px;color:var(--semantic-heading);text-decoration:none;transition:background-color .3s ease,color .3s ease}
+.nav-item[aria-current=page]{background:var(--semantic-primary);color:var(--semantic-on-primary)}
+.nav-icon{display:none}
+#mobile-nav{left:50%!important;right:auto!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;transform:translateX(-50%);width:auto;display:none;gap:2px!important;padding:6px!important;border-radius:999px;border:1px solid var(--semantic-border)!important;background:var(--semantic-nav-bg)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 10px 30px rgb(0 0 0 / .18)}
+@media (max-width:760px){#mobile-nav:not([hidden]){display:flex!important}}
+.mobile-link{min-width:56px;border-radius:999px;padding:6px 8px;font-size:11px;color:var(--semantic-heading);text-decoration:none;display:grid;justify-items:center;gap:2px}
+.mobile-link[aria-current=page]{background:var(--semantic-pill)}
+.mobile-link .nav-icon{display:block;font-size:18px;line-height:1}
+.mobile-link.add .nav-icon{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--oh-a1);color:#17122b}
+
+/* Типографика */
+h1,h2,.oh-title{font-family:var(--semantic-display-font);letter-spacing:-.03em}
+h1{font-weight:700}h2{font-weight:500}h3{font-weight:600;font-family:var(--semantic-font);letter-spacing:-.01em}
+.eyebrow{color:var(--semantic-muted)}
+a{color:var(--semantic-heading)}
+
+/* Кнопки — пилюли; ссылки-действия тоже пилюли, без подчёркиваний */
+.button{border-radius:999px;background:var(--semantic-primary);color:var(--semantic-on-primary);border:0;min-height:48px;padding:0 24px;font-weight:600}
+.button.secondary,.button.ghost{background:var(--semantic-pill);color:var(--semantic-heading);border:1px solid var(--semantic-border)}
+.back,.text-link,.pill-link{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;background:var(--semantic-pill);color:var(--semantic-heading);text-decoration:none;border:0;font-weight:500}
+.chip{border-radius:999px;border:1px solid var(--semantic-border);background:transparent;color:var(--semantic-heading);min-height:40px;padding:0 16px}
+.chip[aria-pressed=true]{background:var(--semantic-primary);color:var(--semantic-on-primary);border-color:var(--semantic-primary)}
+
+/* Поверхности: полупрозрачные, без размытия (дёшево при прокрутке) */
+.card,.oh-card,.record-card,.practice-card,.draft-banner,.milestone,.note{background:var(--semantic-glass);border:1px solid var(--semantic-border);border-radius:var(--semantic-radius-card)}
+.oh-card{padding:28px}
+.field input,.field textarea,.field select,input[type=search]{background:var(--semantic-field);border:1px solid var(--semantic-border);border-radius:16px;color:var(--semantic-heading);min-height:52px;padding:12px 16px;font-size:16px}
+.choice{border-radius:18px;border:1px solid var(--semantic-border);background:var(--semantic-field)}
+.choice:has(input:checked){border-color:var(--semantic-heading);background:var(--semantic-pill)}
+dialog{background:var(--semantic-surface);color:var(--semantic-text);border:1px solid var(--semantic-border);border-radius:var(--semantic-radius-card)}
+#toast{background:var(--semantic-primary);color:var(--semantic-on-primary);border-radius:999px}
+
+/* Шкала 0–10: цветные плитки погоды */
+.scale-grid{gap:8px}
+.level{border:0!important;border-radius:var(--semantic-radius-tile);min-height:64px;color:#17122b!important;font-family:var(--semantic-display-font);font-weight:700;font-size:20px;align-content:center;position:relative;transition:transform .2s ease,box-shadow .2s ease}
+.level input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.level:has(input:focus-visible){outline:2px solid var(--semantic-heading);outline-offset:3px}
+.level:has(input:checked),.level[aria-current=true]{box-shadow:0 0 0 3px var(--semantic-ambient-background),0 0 0 5px var(--semantic-heading);transform:translateY(-4px)}
+.level:nth-child(1){background:var(--semantic-weather-0)}.level:nth-child(2){background:var(--semantic-weather-1)}.level:nth-child(3){background:var(--semantic-weather-2)}.level:nth-child(4){background:var(--semantic-weather-3)}.level:nth-child(5){background:var(--semantic-weather-4)}.level:nth-child(6){background:var(--semantic-weather-5)}.level:nth-child(7){background:var(--semantic-weather-6)}.level:nth-child(8){background:var(--semantic-weather-7)}.level:nth-child(9){background:var(--semantic-weather-8)}.level:nth-child(10){background:var(--semantic-weather-9);color:#fff!important}.level:nth-child(11){background:var(--semantic-weather-10);color:#fff!important}
+.scale-captions{color:var(--semantic-muted)}
+
+/* Главная: «Как ты сейчас?» + большая цифра погоды */
+.oh-hero{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center;padding:56px 0 32px}
+.oh-title{font-size:clamp(48px,7vw,104px);line-height:.98;margin:12px 0 20px;color:var(--semantic-heading)}
+.oh-thin{font-weight:300}.oh-title b{font-weight:700}
+.oh-now{text-align:right}
+.oh-num{font-family:var(--semantic-display-font);font-weight:700;font-size:clamp(110px,16vw,200px);line-height:.9;letter-spacing:-.06em;color:var(--semantic-heading)}
+.oh-weather{font-family:var(--semantic-display-font);font-weight:500;font-size:clamp(22px,2.6vw,32px);color:var(--semantic-heading);margin-top:8px}
+.oh-hint{color:var(--semantic-muted);max-width:340px;margin:10px 0 0 auto}
+.oh-measure{margin-bottom:48px}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:760px){
+  .oh-hero{grid-template-columns:1fr;gap:12px;padding:24px 0 16px}
+  .oh-now{text-align:left;display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:end}
+  .oh-now .eyebrow{grid-column:1/-1}.oh-num{font-size:96px;grid-row:2/4}.oh-hint{margin:6px 0 0;grid-column:1/-1}
+  .oh-card{padding:20px}
+  .app-layout{padding-bottom:110px}
+}
+
+/* Отступы поверхностей и вложенность */
+.card,.record-card,.practice-card,.draft-banner,.milestone{padding:24px}
+.card .note,.oh-card .note{background:var(--semantic-pill);border:0}
+.stat,.metric{padding:20px;border-radius:var(--semantic-radius-card)}
+.page-head{gap:12px}
+
+/* Страница входа (mvp/account) */
+.topbar{background:transparent!important;border-bottom:0!important}
+.text-button{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--semantic-pill);color:var(--semantic-heading);font-weight:500}
+.auth-panel .card{background:var(--semantic-glass)}
+.notice{border-radius:16px;background:var(--semantic-pill);color:var(--semantic-heading);padding:12px 16px}
+.chips{gap:8px}
+.chip{padding:0 16px;border:1px solid var(--semantic-border);border-radius:999px;color:var(--semantic-heading)}
+.chip:has(input:checked),button.chip[aria-pressed=true]{background:var(--semantic-primary);color:var(--semantic-on-primary);border-color:var(--semantic-primary)}
+
+.record-list{display:grid;gap:10px}
+.record-rating strong.oh-w{display:grid;place-items:center;width:52px;height:52px;margin-left:auto;border-radius:16px;font-family:var(--semantic-display-font);font-weight:700;font-size:20px;color:#17122b}
+.oh-w-0{background:var(--semantic-weather-0)}.oh-w-1{background:var(--semantic-weather-1)}.oh-w-2{background:var(--semantic-weather-2)}.oh-w-3{background:var(--semantic-weather-3)}.oh-w-4{background:var(--semantic-weather-4)}.oh-w-5{background:var(--semantic-weather-5)}.oh-w-6{background:var(--semantic-weather-6)}.oh-w-7{background:var(--semantic-weather-7)}.oh-w-8{background:var(--semantic-weather-8)}.oh-w-9{background:var(--semantic-weather-9)}.oh-w-10{background:var(--semantic-weather-10)}.oh-w-9,.oh-w-10{color:#fff!important}
+.back{justify-self:start;align-self:flex-start;width:max-content}
+.practice-card h2,.card h2{font-size:clamp(20px,2vw,24px);font-weight:500;line-height:1.25}
+@media (max-width:760px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px 6px}.chips::-webkit-scrollbar{display:none}.chip{flex:none;white-space:nowrap}}
+
+/* Знакомство с главной */
+.oh-tour{position:fixed;inset:0;z-index:50;pointer-events:none}
+.oh-spot{position:fixed;border-radius:22px;box-shadow:0 0 0 200vmax rgb(8 6 16 / .62),0 0 0 3px var(--oh-a1),0 0 36px var(--oh-a1);transition:left .5s cubic-bezier(.3,1.2,.5,1),top .5s cubic-bezier(.3,1.2,.5,1),width .5s cubic-bezier(.3,1.2,.5,1),height .5s cubic-bezier(.3,1.2,.5,1)}
+.oh-tap{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #fff;animation:oh-tap 1.4s ease-out infinite}
+@keyframes oh-tap{0%{transform:scale(.6);opacity:.95}70%{transform:scale(1.5);opacity:0}100%{opacity:0}}
+.oh-bub{position:fixed;pointer-events:auto;display:flex;gap:14px;padding:18px;border-radius:22px;background:var(--semantic-surface);color:var(--semantic-heading);box-shadow:0 24px 60px rgb(0 0 0 / .4);transition:top .5s cubic-bezier(.3,1.2,.5,1),left .5s cubic-bezier(.3,1.2,.5,1);box-sizing:border-box;max-width:calc(100vw - 32px)}
+.oh-hop{flex:none;animation:oh-hop 2.6s cubic-bezier(.3,1.3,.5,1) infinite}
+@keyframes oh-hop{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-8px)}}
+.oh-bub-body{flex:1;display:grid;gap:6px}
+.oh-dots{display:flex;gap:4px}.oh-dots i{flex:1;height:4px;border-radius:2px;background:var(--semantic-pill)}.oh-dots i.cur{background:var(--semantic-heading)}.oh-dots i.on{background:var(--oh-a1)}
+.oh-bub-t{font-weight:600;font-size:17px}.oh-bub-x{color:var(--semantic-muted);font-size:15px;line-height:1.45}
+.oh-bub-row{display:flex;align-items:center;gap:8px;padding-top:4px}.oh-bub-d{flex:1;font-size:14px;font-weight:600}
+.oh-skip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--semantic-border);background:transparent;color:var(--semantic-heading)}
+.oh-end{display:none}.oh-tour.fin .oh-end{display:inline-flex}.oh-tour.fin .oh-skip,.oh-tour.fin .oh-spot,.oh-tour.fin .oh-tap{display:none}
+.oh-tour.fin{background:rgb(8 6 16 / .62);pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.oh-spot,.oh-bub{transition:none}.oh-tap,.oh-hop{animation:none}}
+#oh-tour-again{justify-self:start;width:max-content}
+.oh-chip{display:inline-flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border-radius:999px;background:var(--semantic-pill);font-weight:500}.oh-chip .oh-w{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-family:var(--semantic-display-font);font-weight:700;font-size:14px;color:#17122b}
+
+/* Неделя */
+.oh-week{display:grid;gap:16px}
+.oh-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:180px;padding-top:8px}
+.oh-bar{display:grid;grid-template-rows:1fr auto;gap:8px;height:100%;border:0;background:transparent;padding:0;color:var(--semantic-heading);cursor:pointer}
+.oh-bar-fill{align-self:end;width:100%;max-width:56px;justify-self:center;border-radius:12px 12px 6px 6px;background:var(--semantic-pill);min-height:6px;transition:height .4s ease}
+.oh-wbar{background-image:linear-gradient(to top,var(--semantic-weather-0),var(--semantic-weather-2) 20%,var(--semantic-weather-4) 40%,var(--semantic-weather-6) 60%,var(--semantic-weather-8) 80%,var(--semantic-weather-10));background-size:100% 140px;background-position:bottom}
+.oh-bar.empty .oh-bar-fill{background:transparent;border:1px dashed var(--semantic-border)}
+.oh-bar-lab{font-size:13px;color:var(--semantic-muted)}
+.oh-bar[aria-pressed=true] .oh-bar-lab{color:var(--semantic-heading);font-weight:700}
+.oh-bar[aria-pressed=true] .oh-bar-fill{box-shadow:0 0 0 3px var(--semantic-ambient-background),0 0 0 5px var(--semantic-heading)}
+.oh-h-1{height:5%}.oh-h-2{height:10%}.oh-h-3{height:15%}.oh-h-4{height:20%}.oh-h-5{height:25%}.oh-h-6{height:30%}.oh-h-7{height:35%}.oh-h-8{height:40%}.oh-h-9{height:45%}.oh-h-10{height:50%}.oh-h-11{height:55%}.oh-h-12{height:60%}.oh-h-13{height:65%}.oh-h-14{height:70%}.oh-h-15{height:75%}.oh-h-16{height:80%}.oh-h-17{height:85%}.oh-h-18{height:90%}.oh-h-19{height:95%}.oh-h-20{height:100%}
+.oh-day{display:grid;gap:8px}
+.oh-day-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:var(--semantic-pill);color:var(--semantic-heading);text-decoration:none}
+.oh-day-row .oh-w,.oh-ring-top .oh-w{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;font-family:var(--semantic-display-font);font-weight:700;font-size:14px;color:#17122b}
+
+/* Кольцо последних записей */
+.oh-ring-wrap{display:grid;gap:16px}
+.oh-round{width:44px;height:44px;border-radius:50%;border:1px solid var(--semantic-border);background:var(--semantic-pill);color:var(--semantic-heading);font-size:18px}
+.oh-ring-stage{height:250px;perspective:1300px;display:grid;place-items:center;overflow:hidden}
+.oh-ring{position:relative;width:280px;height:200px;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.22,.8,.26,1)}
+.oh-ring-card{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:26px;background:var(--semantic-surface);border:1px solid var(--semantic-border);color:var(--semantic-heading);text-decoration:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;opacity:.35;transition:opacity .6s ease;box-sizing:border-box}
+.oh-ring-card.oh-front{opacity:1;box-shadow:0 18px 50px rgb(0 0 0 / .25)}
+.oh-ring-card strong{font-size:18px;line-height:1.3}
+.oh-ring-top{display:flex;justify-content:space-between;align-items:center;color:var(--semantic-muted)}
+@media (max-width:760px){.oh-ring{width:230px}.oh-ring-stage{height:240px}.oh-bars{height:150px}}
+@media (prefers-reduced-motion:reduce){.oh-ring,.oh-bar-fill{transition:none}}
+.mobile-link .nav-icon svg{display:block;margin:auto}
+.mobile-link.add .nav-icon svg{width:20px;height:20px}
+.oh-ring-stage{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.oh-ring-card{-webkit-user-drag:none}
+.oh-draft{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-radius:22px;border:1px dashed var(--semantic-border);background:transparent}
+.oh-draft strong{display:block;font-size:16px;margin:2px 0}
+.oh-draft .button{flex:none}
+
+/* Кто видит записи: один раз при регистрации и в первом знакомстве; в записях — одна короткая строка */
+.oh-access{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--semantic-muted);margin:0}
+.oh-who{display:grid;gap:12px}
+.oh-who-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.oh-who-list li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--semantic-pill)}
+.oh-who-list strong{display:block;font-size:15px}.oh-who-list small{display:block;color:var(--semantic-muted);font-size:14px;line-height:1.45;margin-top:2px}
+.oh-dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px}
+.oh-dot-me{background:var(--semantic-kit-body)}.oh-dot-game{background:var(--semantic-kit-act)}.oh-dot-admin{background:var(--semantic-kit-mind)}
+/* Радио-карточки: кружок внутри карточки, а не на рамке */
+.choice{display:flex;gap:14px;align-items:flex-start;padding:16px 18px}
+.choice input[type=radio]{flex:none;margin:3px 0 0;width:20px;height:20px;accent-color:var(--semantic-heading);position:static}
+
+/* Первый шаг: имя */
+.oh-hello{padding:56px 0 64px}
+.oh-hello h1{font-size:clamp(32px,5vw,52px);line-height:1.05}
+.oh-hello-mark{color:var(--semantic-heading);animation:oh-hop 2.6s cubic-bezier(.3,1.3,.5,1) infinite;width:max-content}
+.oh-hello-mark .oh-mark{width:140px;height:107px}
+@media (prefers-reduced-motion:reduce){.oh-hello-mark{animation:none}}
+
+/* Наведение: один язык для всех кнопок. Цвет текста не меняется, фон только слегка плотнеет. */
+.button,.back,.text-link,.pill-link,.chip,.nav-item{transition:background-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.button:hover{background:var(--semantic-primary);color:var(--semantic-on-primary);text-decoration:none;transform:translateY(-1px);box-shadow:0 8px 20px -12px var(--semantic-primary)}
+.button.secondary:hover,.button.ghost:hover,.back:hover,.text-link:hover,.pill-link:hover{background:color-mix(in srgb,var(--semantic-heading) 14%,transparent);color:var(--semantic-heading);text-decoration:none}
+.button.danger:hover{background:var(--semantic-error-bg);color:var(--semantic-error);transform:none;box-shadow:none}
+.nav-item:hover{color:var(--semantic-heading)}
+.nav-item[aria-current=page]:hover{color:var(--semantic-on-primary)}
+/* «Отметить состояние» в шапке — обычная главная кнопка, а не пустая плашка */
+.side-bottom .button{background:var(--semantic-primary);color:var(--semantic-on-primary);padding:0 20px;font-weight:600;min-height:44px}
+@media (prefers-reduced-motion:reduce){.button:hover{transform:none}}
